@@ -1,0 +1,14 @@
+# ZAP Lab · actualizaciones automáticas: las imágenes del laboratorio van fijadas por digest y las
+# acciones por SHA; Dependabot propone el salto con su PR y la CI del laboratorio lo valida de punta a punta.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }
+
+  - package-ecosystem: docker-compose
+    directory: /lab
+    schedule: { interval: weekly }
+    # dvwa solo publica «latest» y etiquetas de commit: se actualiza su digest, no la etiqueta.

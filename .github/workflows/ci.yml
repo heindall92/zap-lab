@@ -3,15 +3,102 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "17 6 * * 1"   # lunes: detecta si una imagen o un enlace de terceros se ha roto
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  app:
+    name: App · tests y compilación
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm test
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - run: npm test          # contenido, CSP y garantías de seguridad de lab/ (con docker compose config)
       - run: npm run check
+      - name: shellcheck lab.sh
+        run: shellcheck -x lab/lab.sh
+
+  lab:
+    name: Lab · ${{ matrix.lab }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [juice, dvwa, webgoat]
+    env:
+      NO_COLOR: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+
+      - name: Levantar ${{ matrix.lab }}
+        run: ./lab/lab.sh up ${{ matrix.lab }}
+
+      - name: Solo escucha en loopback
+        run: |
+          sudo ss -Hltnp | grep -E ':(3000|4280|8081|9090)\b' | tee /tmp/listen
+          test -s /tmp/listen
+          if grep -vE '127\.0\.0\.1:(3000|4280|8081|9090)\b' /tmp/listen; then echo "::error::un puerto del lab escucha fuera de 127.0.0.1"; exit 1; fi
+
+      - name: Las apps no tienen salida a Internet
+        run: |
+          docker run --rm --network zaplab_apps busybox:1.37 sh -c 'if wget -q -T 5 -O /dev/null http://example.com; then echo "::error::la red del lab tiene salida"; exit 1; fi; echo "sin salida: ok"'
+
+      - name: Juice Shop responde y ZAP genera el informe baseline
+        if: matrix.lab == 'juice'
+        run: |
+          curl -fsS -o /dev/null http://127.0.0.1:3000/
+          ./lab/lab.sh scan baseline
+          python3 -I -c "import json,sys; r=json.load(open('lab/reports/juice-baseline.json')); s=r['site']; assert s and s[0]['@host']=='juice-shop', s; print(sum(len(x['alerts']) for x in s), 'alertas')"
+
+      - name: DVWA tiene base de datos y deja entrar a admin
+        if: matrix.lab == 'dvwa'
+        run: |
+          j=$(mktemp)
+          tok=$(curl -fsS -c "$j" -b "$j" http://127.0.0.1:4280/login.php | grep -o "name='user_token' value='[0-9a-f]*'" | grep -o "[0-9a-f]\{16,\}")
+          curl -fsS -c "$j" -b "$j" -o /dev/null -d "username=admin&password=password&Login=Login&user_token=$tok" http://127.0.0.1:4280/login.php
+          curl -fsS -c "$j" -b "$j" http://127.0.0.1:4280/index.php | grep -q "Welcome to Damn Vulnerable Web Application"
+
+      - name: WebGoat registra un usuario y WebWolf lo acepta
+        if: matrix.lab == 'webgoat'
+        run: |
+          curl -fsS -o /dev/null -w '%{redirect_url}\n' -d "username=cilab1&password=cilab123&matchingPassword=cilab123&agree=agree" http://127.0.0.1:8081/WebGoat/register.mvc | grep -q attack
+          j=$(mktemp); curl -fsS -c "$j" -b "$j" -o /dev/null http://127.0.0.1:9090/WebWolf/login
+          curl -fsS -c "$j" -b "$j" -o /dev/null -w '%{redirect_url}\n' -d "username=cilab1&password=cilab123" http://127.0.0.1:9090/WebWolf/login | grep -q /WebWolf/home
+
+      - name: Registros si algo falla
+        if: failure()
+        run: ./lab/lab.sh logs
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.lab == 'juice' && always()
+        with:
+          name: zap-baseline-report
+          path: lab/reports/juice-baseline.*
+          if-no-files-found: ignore
+
+      - name: Parar
+        if: always()
+        run: ./lab/lab.sh reset
+
+  links:
+    name: Enlaces del contenido
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - run: npm run links

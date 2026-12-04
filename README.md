@@ -64,7 +64,7 @@ Funciona en el navegador, sin servidor y sin cuenta. El progreso se guarda en el
         <sub><code>JavaScript · HTML · CSS · Lucide · Geist · Pin UI</code></sub>
       </td>
       <td valign="top"><code>├─ ⚙ build_ci_cd:</code><br><br>
-        <sub><code>Node.js sin dependencias · Git · GitHub Actions · Vercel</code></sub>
+        <sub><code>Node.js sin dependencias · Docker Compose · GitHub Actions · Dependabot · Vercel</code></sub>
       </td>
     </tr>
     <tr>
@@ -94,6 +94,7 @@ Funciona en el navegador, sin servidor y sin cuenta. El progreso se guarda en el
 - [Vistas](#-vistas)
 - [Capturas](#-capturas)
 - [Arranque rápido](#-arranque-rápido)
+- [Laboratorio local](#-laboratorio-local)
 - [Arquitectura](#-arquitectura)
 - [Calidad](#-calidad)
 - [Seguridad y privacidad](#-seguridad-y-privacidad)
@@ -105,7 +106,7 @@ Funciona en el navegador, sin servidor y sin cuenta. El progreso se guarda en el
 
 ## <img src="docs/assets/icons/route.svg" width="20" height="20" valign="middle"/> Cómo se usa
 
-1. **Prepara el laboratorio.** La sesión 01 levanta OWASP Juice Shop con Docker (`docker run -d -p 3000:3000 bkimminich/juice-shop`) e instala ZAP. DVWA y WebGoat entran más adelante.
+1. **Prepara el laboratorio.** Instala ZAP y levanta los laboratorios con `./lab/lab.sh up juice` (luego `dvwa` y `webgoat`). Quedan solo en `127.0.0.1`, en una red sin salida a Internet y con imágenes fijadas: los detalles están en [`lab/README.md`](lab/README.md).
 2. **Planifica.** En el calendario del resumen eliges un día y le asignas una sesión; el panel te propone siempre la siguiente pendiente.
 3. **Estudia y practica.** Abre la sesión, lee la teoría, consulta los enlaces y marca cada paso al hacerlo. Las notas se guardan solas.
 4. **Revisa.** El resumen muestra sesiones completas, pasos, tiempo y actividad; la vista WSTG enseña qué pruebas has practicado.
@@ -176,10 +177,32 @@ Abre `zap-lab.html` con doble clic: es un único archivo y funciona sin conexió
 |---|---|
 | `npm run build` | Compila `src/` en un solo HTML con estilos, iconos y tipografías incrustados |
 | `npm run check` | Comprueba que `zap-lab.html` está al día con `src/` |
-| `npm test` | Contenido coherente (sesiones, recursos, WSTG) y CSP del HTML compilado |
+| `npm test` | Contenido coherente (sesiones, recursos, WSTG), CSP del HTML compilado y garantías de seguridad de `lab/` |
 | `npm run links` | Comprueba que responden todos los enlaces (necesita red) |
 
 Requisitos: Node.js 20 o posterior.
+
+## <img src="docs/assets/icons/flask-conical.svg" width="20" height="20" valign="middle"/> Laboratorio local
+
+Las prácticas necesitan apps vulnerables. `lab/` las levanta con Docker Compose de forma que solo tú puedas atacarlas:
+
+```bash
+./lab/lab.sh up juice          # Juice Shop  → http://localhost:3000
+./lab/lab.sh up dvwa           # DVWA        → http://localhost:4280  (admin / password)
+./lab/lab.sh up webgoat        # WebGoat     → http://localhost:8081/WebGoat · WebWolf → :9090/WebWolf
+./lab/lab.sh scan baseline     # ZAP sin interfaz con un plan del Automation Framework → lab/reports/
+./lab/lab.sh down              # parar (reset, además, borra los datos)
+```
+
+| Garantía | Cómo |
+|---|---|
+| Nadie de tu red llega a los laboratorios | Un único gateway publica los puertos, y solo en `127.0.0.1` |
+| Una app comprometida no sale a Internet ni a tu LAN | Las apps viven en una red Docker `internal` |
+| La API de ZAP no queda abierta | ZAP no publica puertos y solo ve la red aislada |
+| Reproducible | Imágenes fijadas por digest `sha256`; Dependabot propone las subidas y la CI las prueba |
+| Mínimo privilegio | `no-new-privileges`, `cap_drop: ALL`, límites de memoria y procesos |
+
+WebGoat va en el puerto **8081** porque el 8080 es el proxy de ZAP. Todo lo demás (por qué no basta un `docker run -p 3000:3000`, cómo hacer pasar `localhost` por el proxy, límites conocidos) está en [`lab/README.md`](lab/README.md).
 
 ## <img src="docs/assets/icons/network.svg" width="20" height="20" valign="middle"/> Arquitectura
 
@@ -202,6 +225,7 @@ flowchart LR
 ## <img src="docs/assets/icons/flask-conical.svg" width="20" height="20" valign="middle"/> Calidad
 
 - **node:test** en CI: cada recurso, laboratorio y prueba WSTG citados existen, todos los textos están en los dos idiomas y la CSP del HTML coincide con lo incrustado.
+- **Laboratorio en CI**: `tests/lab.test.mjs` comprueba sobre el `docker compose config` resuelto que solo el gateway publica, en `127.0.0.1`, que la red de las apps es interna, que cada imagen va por digest y que ningún servicio tiene privilegios de más. Después, la CI levanta Juice Shop, DVWA y WebGoat, verifica que solo escuchan en loopback y que no tienen salida a Internet, inicia sesión en DVWA, registra un usuario en WebGoat y WebWolf, y ejecuta el plan baseline de ZAP contra Juice Shop (el informe queda como artefacto). Se repite cada lunes para detectar roturas de terceros, junto con la comprobación de enlaces.
 - **Playwright**: navegación por todas las vistas, marcar pasos, plan, exportar, importar, borrar con confirmación escrita, archivos no válidos, buscador y efectos de tema, sin errores de consola y sin desbordes a 390 px.
 - **axe-core**: 0 violaciones con las reglas WCAG 2.2 AA, AAA (contraste mejorado) y buenas prácticas, en las seis vistas, en los dos temas y con los siete acentos.
 - **Enlaces**: 117 de 117 responden.
@@ -226,10 +250,15 @@ zap-lab/
 │   ├── style.css                 Tokens, temas, acentos, barra lateral y móvil
 │   └── pin.css                   Componentes de Pin UI
 ├── 📦 vendor/                    Iconos Lucide (ISC) y tipografías Geist (OFL)
+├── 🧪 lab/                        Laboratorio Docker aislado
+│   ├── compose.yaml              Juice Shop · DVWA · WebGoat · ZAP, fijados por digest
+│   ├── lab.sh                    up · scan · status · down · reset
+│   ├── gateway/nginx.conf        Único punto publicado (127.0.0.1)
+│   └── zap/plans/                Planes del Automation Framework (baseline y full)
 ├── 🛠️ scripts/                    build.mjs · links.mjs
-├── 🧪 tests/                      data.test.mjs
+├── 🧪 tests/                      data.test.mjs · lab.test.mjs
 ├── 📄 docs/                       Capturas e iconos del README
-├── ⚙️ .github/workflows/          ci.yml
+├── ⚙️ .github/                    workflows/ci.yml · dependabot.yml
 └── ▲ vercel.json                 Build y cabeceras de seguridad
 ```
 
