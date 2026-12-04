@@ -73,14 +73,15 @@ profiles_for() {
 # DVWA arranca sin tablas: rellena la base de datos como el botón «Create / Reset Database» de setup.php.
 dvwa_setup() {
   local base="http://127.0.0.1:$DVWA_PORT" jar token
-  jar="$(mktemp)"; trap 'rm -f "$jar"' RETURN
+  jar="$(mktemp)"   # sin trap RETURN: en bash es global y salta en otras funciones con set -u
   token="$(curl -fsS -c "$jar" -b "$jar" "$base/setup.php" | grep -o "name='user_token' value='[0-9a-f]*'" | grep -o "[0-9a-f]\{16,\}" | head -1)" \
-    || { warn "No pude leer setup.php de DVWA: crea la base de datos a mano en $base/setup.php"; return 0; }
+    || { rm -f "$jar"; warn "No pude leer setup.php de DVWA: crea la base de datos a mano en $base/setup.php"; return 0; }
   if curl -fsS -c "$jar" -b "$jar" -o /dev/null --data-urlencode "create_db=Create / Reset Database" --data-urlencode "user_token=$token" "$base/setup.php"; then
     ok "Base de datos de DVWA creada (usuario admin / password)"
   else
     warn "La creación de la base de datos de DVWA falló: hazlo a mano en $base/setup.php"
   fi
+  rm -f "$jar"
 }
 
 urls() {

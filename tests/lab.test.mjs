@@ -79,6 +79,10 @@ test('lab.sh se niega a publicar fuera de loopback sin LAB_ALLOW_EXPOSE=1', () =
   assert.match(r.stderr, /expondría apps VULNERABLES/);
 });
 
+test('lab.sh no usa trap RETURN (es global en bash y rompe con set -u fuera de la función)', () => {
+  assert.doesNotMatch(readFileSync(LAB + 'lab.sh', 'utf8'), /^\s*[^#\n]*\btrap\b[^\n]*\bRETURN\b/m);
+});
+
 test('el gateway reenvía cada puerto publicado a su laboratorio', () => {
   const conf = readFileSync(LAB + 'gateway/nginx.conf', 'utf8');
   for (const [port, up] of [['3000', 'juice-shop:3000'], ['4280', 'dvwa:80'], ['8081', 'webgoat:8081'], ['9090', 'webgoat:9090']]) {
