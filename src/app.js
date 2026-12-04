@@ -53,7 +53,8 @@ function totals() {
 }
 const nextSession = () => SESSIONS.find(x => sStat(x).st === "doing") || SESSIONS.find(x => sStat(x).st !== "done") || null;
 const sNum = x => "S" + pad2(SESSIONS.indexOf(x) + 1);
-const fmtMins = m => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? " " + (m % 60) + " min" : ""}` : `${m} min`);
+// Espacios duros dentro de «1 h» y «45 min»: si la cifra no cabe, parte entre horas y minutos y nunca deja una unidad suelta.
+const fmtMins = m => (m >= 60 ? `${Math.floor(m / 60)}\u00a0h${m % 60 ? " " + (m % 60) + "\u00a0min" : ""}` : `${m}\u00a0min`);
 
 /* ---------- utilidades de movimiento (como WSTG Auditor) ---------- */
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)");

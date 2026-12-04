@@ -95,7 +95,7 @@ El panel cuenta solo lo que has marcado. Funciona en el navegador, sin servidor 
         <img src="docs/assets/stack/pruebas.svg" height="48" alt="node:test">
         <img src="docs/assets/stack/navegador.svg" height="48" alt="Playwright">
         <img src="docs/assets/stack/accesibilidad.svg" height="48" alt="axe-core"><br>
-        <sub><code>node:test 16 · Playwright 17 · axe-core 100 pantallas, 0 violaciones · CI del laboratorio 3 · 146 enlaces</code></sub>
+        <sub><code>node:test 16 · Playwright 18 · axe-core 100 pantallas, 0 violaciones · CI del laboratorio 3 · 146 enlaces</code></sub>
       </td>
       <td valign="top"><code>╰─ ⌁ seguridad:</code><br><br>
         <img src="docs/assets/stack/csp.svg" height="48" alt="CSP">
@@ -295,7 +295,7 @@ npm run build                     # genera zap-lab.html y dist/index.html desde 
 npm run check                     # comprueba que zap-lab.html está al día (lo hace la CI)
 npm test                          # contenido, CSP, garantías de lab/ y cifras del README (16 pruebas)
 npm ci && npx playwright install chromium
-npm run test:e2e                  # Playwright (17 recorridos) y axe-core (100 pantallas)
+npm run test:e2e                  # Playwright (18 recorridos) y axe-core (100 pantallas)
 npm run links                     # que responden los 146 enlaces (necesita red)
 npm run capturas                  # regenera las capturas de este README
 npm run readme-assets             # regenera cabecera, pie, iconos y fichas de este README
@@ -316,7 +316,7 @@ flowchart TB
   B --> H[zap-lab.html<br/>un solo archivo]
   H --> L[(localStorage<br/>zaplab:v1)]
   D --> T1[node:test<br/>contenido y CSP]
-  H --> T2[Playwright + axe<br/>17 recorridos · 100 pantallas]
+  H --> T2[Playwright + axe<br/>18 recorridos · 100 pantallas]
   subgraph lab["lab/"]
     K[compose.yaml] --> T3[node:test + CI<br/>aislamiento, login y escaneo]
   end
@@ -336,6 +336,7 @@ flowchart TB
   - el autor con LinkedIn, GitHub, portafolio, Hack The Box y correo;
   - el ecosistema en tres grupos: pentesting y auditoría web (ZAP Lab con «Estás aquí», WSTG Auditor, curl-lab y Dark Spear), laboratorios (6) y herramientas GRC y de seguridad (8), cada uno con «Abrir» si tiene web publicada y «Código» si su repositorio es público;
   - privacidad, licencias, aviso de independencia y una tarjeta de ayuda con el buscador, las incidencias y el correo.
+- **Corregido en escritorio**: de 1100 a 1920 px, el tiempo dedicado («1 h 45 min») se cortaba en su tarjeta del Resumen y, hasta 1240 px, también «15/68». Las cuatro cifras van ahora en 2 × 2 junto al anillo, y una prueba recorre ocho anchos, los dos idiomas y el peor caso («12 h 10 min»).
 - **Cuatro accesos**: el icono «i» de la barra superior (también en el móvil), la barra lateral, Ajustes y el buscador.
 - **Pruebas**: un recorrido nuevo comprueba los 18 proyectos, que solo ZAP Lab lleva «Estás aquí», que todo enlace externo es `https` y abre aparte con `noopener noreferrer` y aviso para lectores de pantalla, la versión y los cuatro accesos; axe audita la página en los dos temas, a 1440 y 390 px y con los siete acentos.
 
@@ -364,7 +365,7 @@ El plan está en [ROADMAP.md](ROADMAP.md): las reglas que debe cumplir una versi
 | Contenido y CSP (`tests/data.test.mjs`) | 3 | Las 12 sesiones con textos en los dos idiomas; cada recurso, laboratorio y prueba WSTG citados existen; el HTML compilado no carga nada de fuera y su CSP cuadra con los hashes de lo incrustado, sin estilos ni manejadores en línea. |
 | Laboratorio (`tests/lab.test.mjs`) | 8 | Sobre el `docker compose config` resuelto: imágenes por digest, solo el gateway publica y solo en `127.0.0.1`, red de apps `internal`, `no-new-privileges` y `cap_drop: ALL` en todo, ZAP sin puertos, planes que solo apuntan a los laboratorios y con tope de tiempo, y `lab.sh` que se niega a publicar fuera de loopback. Probadas por mutación: abrir un puerto a `0.0.0.0` o quitar `internal` las hace fallar. |
 | Documentación (`tests/repo.test.mjs`) | 5 | Las cifras del README (sesiones, pasos, recursos, pruebas y pantallas de axe) salen de los datos y de las propias pruebas; la versión cuadra en README, CHANGELOG, hoja de ruta y `package.json`; cada imagen y enlace local existe; la app sigue sin dependencias. |
-| E2E (`tests/e2e.test.mjs`) | 17 | Las siete vistas y las 12 sesiones; marcar y desmarcar pasos (con recarga y celebración); notas con HTML que no se interpreta; plan de estudio; exportar; importar una copia válida y rechazar ficheros ajenos, rotos, de más de 2 MB y con *prototype pollution*; borrar solo tras escribir `BORRAR`; buscador con teclado; inglés sin restos en español; tema, acento y su memoria; CSP que bloquea un script y un manejador inyectados; móvil a 390 px sin desbordes en 19 pantallas; «Acerca de» con sus 18 proyectos, «Estás aquí», enlaces seguros, versión y sus cuatro accesos; sincronización entre pestañas; ninguna petición de red ni error en la consola. |
+| E2E (`tests/e2e.test.mjs`) | 18 | Las siete vistas y las 12 sesiones; marcar y desmarcar pasos (con recarga y celebración); notas con HTML que no se interpreta; plan de estudio; exportar; importar una copia válida y rechazar ficheros ajenos, rotos, de más de 2 MB y con *prototype pollution*; borrar solo tras escribir `BORRAR`; buscador con teclado; inglés sin restos en español; tema, acento y su memoria; CSP que bloquea un script y un manejador inyectados; móvil a 390 px sin desbordes en 19 pantallas; las cifras del Resumen dentro de su tarjeta de 390 a 1920 px, en los dos idiomas y con todo hecho; «Acerca de» con sus 18 proyectos, «Estás aquí», enlaces seguros, versión y sus cuatro accesos; sincronización entre pestañas; ninguna petición de red ni error en la consola. |
 | Accesibilidad (`tests/a11y.test.mjs`) | 100 pantallas | axe-core con WCAG 2.2 A y AA, contraste mejorado AAA (7:1) y buenas prácticas: 9 vistas, el buscador y el diálogo de borrado, en claro y en oscuro, a 1440 y a 390 px; y resumen, sesión, ajustes y «Acerca de» con los siete acentos en los dos temas. Cero violaciones. |
 | Laboratorio en CI (`.github/workflows/ci.yml`) | 3 trabajos | Levanta Juice Shop, DVWA y WebGoat; comprueba que solo escuchan en loopback y que no tienen salida; inicia sesión en DVWA, registra un usuario en WebGoat y WebWolf y ejecuta el plan baseline de ZAP (el informe queda como artefacto). |
 | Enlaces (`scripts/links.mjs`) | 146 | Que cada enlace del contenido y del ecosistema de «Acerca de» responde. Cada lunes, junto con el laboratorio. |

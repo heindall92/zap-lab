@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Oh6P1z8TFYKUsw+9wMorYXhaclWJl9rdeQ5RJTADCd4='; style-src 'sha256-2vK4xnFaHDT0iUJYPQ5VOItg25DKc1kYnFck1pTTvjA='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5ud3rY2yM8Er5D1rP37nQn3hH5WKW8+Lq/aCYA/Y6hU='; style-src 'sha256-zzW8AMa4W9dgQFqLDYk4EOGv23NfNYsLB+niOVU5zWI='; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#08090b">
@@ -203,7 +203,8 @@ a.pill:hover { background: var(--surface-3); color: var(--ink); }
 .ring .c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
 .ring .c b { font-size: 2.1rem; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .ring .c span { font-size: .75rem; color: var(--ink-3); }
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+/* 2 × 2 en todos los anchos: a 4 columnas, junto al anillo, «1 h 45 min» y «15/68» no caben en la tarjeta (de 1100 a 1920 px). */
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .stat { padding: 12px 14px; border-radius: 14px; background: var(--surface-2); }
 .stat b { display: block; font-size: 1.45rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .stat span { font-size: .78rem; color: var(--ink-3); }
@@ -337,7 +338,7 @@ dialog.dlg::backdrop { background: var(--veil); -webkit-backdrop-filter: blur(4p
 @media (min-width: 901px) and (max-width: 1180px) { .saved { padding: 0 8px; } .saved .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 /* ---------- móvil ---------- */
 .tabbar { display: none; }
-@media (max-width: 1080px) { .split { grid-template-columns: minmax(0, 1fr); } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1080px) { .split { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 900px) {
   .app { grid-template-columns: 1fr; }
   .side { display: none; }
@@ -395,7 +396,7 @@ dialog.dlg::backdrop { background: var(--veil); -webkit-backdrop-filter: blur(4p
 .facts { margin-top: 12px; }
 main:focus, main:focus-visible { outline: none; }
 .nav a[aria-current="page"] .cnt { color: var(--ink-2); }
-.stat b.tm { font-size: 1.2rem; white-space: nowrap; line-height: 1.45; }
+.stat b.tm { font-size: 1.2rem; line-height: 1.45; }
 
 /* ZAP Lab · componentes Pin UI (MIT, © Rachit Thakur, github.com/shadcn-labs/Pin-UI) reescritos en CSS sin dependencias.
    Misma base que WSTG Auditor (src/pin.css): Theme Switch, Dynamic Drop Zone, Liquid Tabs, Task Card, Calendar Card y Search Card.
@@ -972,7 +973,8 @@ function totals() {
 }
 const nextSession = () => SESSIONS.find(x => sStat(x).st === "doing") || SESSIONS.find(x => sStat(x).st !== "done") || null;
 const sNum = x => "S" + pad2(SESSIONS.indexOf(x) + 1);
-const fmtMins = m => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? " " + (m % 60) + " min" : ""}` : `${m} min`);
+// Espacios duros dentro de «1 h» y «45 min»: si la cifra no cabe, parte entre horas y minutos y nunca deja una unidad suelta.
+const fmtMins = m => (m >= 60 ? `${Math.floor(m / 60)}\u00a0h${m % 60 ? " " + (m % 60) + "\u00a0min" : ""}` : `${m}\u00a0min`);
 
 /* ---------- utilidades de movimiento (como WSTG Auditor) ---------- */
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)");
