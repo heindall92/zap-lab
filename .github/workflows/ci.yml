@@ -14,18 +14,27 @@ concurrency:
 
 jobs:
   app:
-    name: App · tests y compilación
+    name: App · tests, compilación, E2E y accesibilidad
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with: { node-version: 22 }
-      - run: npm test          # contenido, CSP y garantías de seguridad de lab/ (con docker compose config)
-      - run: npm run check
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: zap-lab.html está al día con src/
+        run: npm run check
+      - name: Contenido, CSP y garantías de seguridad de lab/
+        run: npm test
       - name: shellcheck lab.sh
         run: shellcheck -x lab/lab.sh
+      - name: Navegador para E2E
+        run: npx playwright install --with-deps chromium
+      - name: E2E (Playwright) y accesibilidad (axe-core)
+        run: npm run test:e2e
+      - name: Auditoría de dependencias
+        run: npm audit --audit-level=high
 
   lab:
     name: Lab · ${{ matrix.lab }}

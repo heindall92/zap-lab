@@ -32,7 +32,7 @@
   --ground: #f2f4f7; --side: #ffffff; --surface: #ffffff; --surface-2: #eef1f4; --surface-3: #e2e6eb;
   --ink: #0e1216; --ink-2: #29313b; --ink-3: #424b57; --ink-4: #98a1ab;
   --accent: #1643bf; --accent-strong: #123399; --accent-ink: #ffffff;
-  --ok: #0a4a28; --ok-soft: rgb(15 106 58 / 0.1); --warn: #664400; --warn-soft: rgb(122 82 0 / 0.1); --bad: #931e18; --bad-soft: rgb(168 34 27 / 0.09);
+  --ok: #0a4a28; --ok-soft: rgb(15 106 58 / 0.1); --warn: #553800; --warn-soft: rgb(122 82 0 / 0.1); --bad: #931e18; --bad-soft: rgb(168 34 27 / 0.09);
   --glass: rgb(255 255 255 / 0.84); --glass-thick: rgb(255 255 255 / 0.97);
   --sh-panel: 0 1px 3px rgb(15 23 42 / 0.05), 0 10px 25px -5px rgb(15 23 42 / 0.08);
   --sh-raise: 0 1px 2px rgb(15 23 42 / 0.08), 0 2px 6px rgb(15 23 42 / 0.06);
@@ -98,7 +98,9 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
 .nav a .sn { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--surface-2); font: 600 .68rem/1 var(--font-mono); color: var(--ink-2); flex: none; }
 .nav a.done .sn { background: var(--ok-soft); color: var(--ok); }
 .nav a[aria-current="page"] { background: var(--accent-soft); color: var(--ink); }
-.nav a[aria-current="page"] .ic, .nav a[aria-current="page"] .sn { color: var(--accent); }
+.nav a[aria-current="page"] .ic { color: var(--accent); }
+/* Sobre el fondo teñido del acento, el texto va en tinta (≥ 7:1); el acento queda para el icono y la barra. */
+.nav a[aria-current="page"] .sn, .nav a[aria-current="page"] span { color: var(--ink); }
 .nav a[aria-current="page"]::before { content: ""; position: absolute; left: -10px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
 @media (hover: hover) and (pointer: fine) { .nav a:hover { background: var(--surface-2); color: var(--ink); } .nav a[aria-current="page"]:hover { background: var(--accent-soft); } }
 .side-foot { padding: 12px 14px 14px; display: grid; gap: 10px; background: var(--side); box-shadow: 0 -12px 18px -14px rgb(0 0 0 / .35); }
@@ -150,7 +152,7 @@ h2 { font-size: 1.0625rem; font-weight: 650; letter-spacing: -.015em; }
 
 /* ---------- tarjetas y botones ---------- */
 .card { background: var(--surface); border-radius: var(--r-card); box-shadow: var(--sh-panel); padding: 20px; }
-.stack { display: grid; gap: 16px; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .split { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
@@ -283,7 +285,7 @@ dialog.dlg::backdrop { background: var(--veil); -webkit-backdrop-filter: blur(4p
 
 /* ---------- móvil ---------- */
 .tabbar { display: none; }
-@media (max-width: 1080px) { .split { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1080px) { .split { grid-template-columns: minmax(0, 1fr); } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) {
   .app { grid-template-columns: 1fr; }
   .side { display: none; }
@@ -299,7 +301,8 @@ dialog.dlg::backdrop { background: var(--veil); -webkit-backdrop-filter: blur(4p
   .hero .stats { width: 100%; }
   .tabbar { position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 40; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px; border-radius: 20px; background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); box-shadow: var(--sh-overlay); }
   .tabbar a, .tabbar button { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border: 0; border-radius: 14px; background: transparent; color: var(--ink-3); font-size: .66rem; font-weight: 600; text-decoration: none; }
-  .tabbar [aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
+  .tabbar [aria-current="page"] { color: var(--ink); background: var(--accent-soft); }
+  .tabbar [aria-current="page"] .ic { color: var(--accent); }
   #toasts { left: 12px; right: 12px; bottom: 90px; }
   .toast { max-width: none; }
   .cov { grid-template-columns: 70px minmax(0, 1fr) 44px; }
