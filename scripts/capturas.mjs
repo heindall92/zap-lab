@@ -20,7 +20,7 @@ const STATE = {
   notes: { s01: 'Juice Shop levantado con ./lab/lab.sh up juice.\nPrimer Automated Scan: 3 alertas medias (CSP, CORS, cabeceras).' },
   plan: { [ymd(HOY)]: ['s03'], [ymd(new Date(HOY.getTime() + 2 * 864e5))]: ['s04'], [ymd(new Date(HOY.getTime() + 5 * 864e5))]: ['s05'] },
 };
-const VISTAS = [['resumen', '#/'], ['sesiones', '#/sesiones'], ['sesion', '#/s/s03'], ['recursos', '#/recursos'], ['wstg', '#/wstg'], ['ajustes', '#/ajustes'], ['buscador', '#/', true]];
+const VISTAS = [['resumen', '#/'], ['sesiones', '#/sesiones'], ['sesion', '#/s/s03'], ['recursos', '#/recursos'], ['wstg', '#/wstg'], ['ajustes', '#/ajustes'], ['acerca', '#/acerca'], ['buscador', '#/', true]];
 
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined });
 async function abrir(width, theme) {
@@ -44,7 +44,7 @@ for (const theme of ['dark', 'light']) {
     await page.evaluate(() => document.fonts.ready); await page.mouse.move(1075, 600);
     await page.screenshot({ path: join(OUT, `${name}-${theme}.png`) }); await ctx.close(); n++;
   }
-  for (const [name, hash] of [['movil-resumen', '#/'], ['movil-sesion', '#/s/s03']]) {
+  for (const [name, hash] of [['movil-resumen', '#/'], ['movil-sesion', '#/s/s03'], ['movil-acerca', '#/acerca']]) {
     const { ctx, page } = await abrir(390, theme);
     await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(300);
     await page.evaluate(() => document.fonts.ready);

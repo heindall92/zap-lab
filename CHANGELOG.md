@@ -2,6 +2,27 @@
 
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versionado semántico](https://semver.org/lang/es/).
 
+## [1.2.0] - 2026-12-04
+
+### Añadido
+- **«Acerca de»** (`#/acerca`, `src/about.js`), con la misma estructura que Megalodon y WSTG Auditor:
+  - la versión, que `scripts/build.mjs` toma de `package.json`;
+  - el autor con LinkedIn, GitHub, portafolio, Hack The Box y correo;
+  - el ecosistema en tres grupos, con «Estás aquí» en ZAP Lab: pentesting y auditoría web (ZAP Lab, WSTG Auditor, curl-lab y Dark Spear), laboratorios (Megalodon, Blue-Jr, RiskManager-Jr, WhiteFox, Atlas GRC y Astrolabio) y herramientas GRC y de seguridad (ARGOS, Rosetta, ENS Compliance Studio, KAIROS, CTEM-Nexus, ENS AD Auditor, MCP-Shield y Norvik). «Abrir» solo si hay web publicada (las 14 se comprobaron el 04-12-2026) y «Código» solo si el repositorio es público;
+  - privacidad, licencias, aviso de independencia y una tarjeta de ayuda con el buscador y el correo del autor.
+- Accesos: icono «i» en la barra superior (marcado como página actual y visible también a 390 px), entrada en la barra lateral, enlace desde Ajustes y resultado en el buscador. La barra de pestañas del móvil no cambia.
+- Recorrido e2e de «Acerca de»: los 18 proyectos, una sola «Estás aquí», todo enlace externo `https` con `target="_blank"`, `noopener noreferrer` y aviso para lectores de pantalla, ningún enlace a repositorios privados, la versión, los cuatro accesos y el inglés.
+- axe audita «Acerca de» en las cuatro combinaciones de tema y ancho y con los siete acentos (100 pantallas en total).
+- `scripts/links.mjs` comprueba también las webs y repositorios del ecosistema (146 enlaces).
+
+### Cambiado
+- La tarjeta «Acerca de» de Ajustes pasa a ser un enlace a la página nueva.
+- `tests/repo.test.mjs` deduce de `a11y.test.mjs` cuántas pantallas se auditan con cada acento, en vez de suponer tres.
+
+### Corregido
+- **Resumen en escritorio**: de 1100 a 1920 px el tiempo dedicado («1 h 45 min») se cortaba dentro de su tarjeta, y hasta 1240 px también «15/68»; con todo hecho («12 h 10 min», «68/68») fallaba desde 1100 px. Las cuatro cifras van en 2 × 2 en todos los anchos y el tiempo usa espacios duros, así que si no cabe parte entre horas y minutos y nunca deja una unidad suelta. Nueva prueba e2e que mide cada cifra contra el borde de su tarjeta en 8 anchos (390 a 1920 px), en español e inglés, a medias y con todo hecho; falla con el CSS anterior.
+- Entre 901 y 1180 px, la barra superior partía «ZAP Lab» en dos líneas y recortaba el título de la vista. El indicador de guardado se queda en su icono a esos anchos (el texto sigue para lectores de pantalla) y la miga de pan no se parte.
+
 ## [1.1.0] - 2026-12-04
 
 ### Añadido

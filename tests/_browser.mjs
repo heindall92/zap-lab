@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 export const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 export const HTML = join(ROOT, 'zap-lab.html');
 export const URL_APP = pathToFileURL(HTML).href;
-export const VIEWS = [['#/', 'Resumen'], ['#/sesiones', 'Sesiones'], ['#/s/s01', 'Sesión'], ['#/recursos', 'Recursos'], ['#/wstg', 'WSTG'], ['#/ajustes', 'Ajustes']];
+export const VIEWS = [['#/', 'Resumen'], ['#/sesiones', 'Sesiones'], ['#/s/s01', 'Sesión'], ['#/recursos', 'Recursos'], ['#/wstg', 'WSTG'], ['#/ajustes', 'Ajustes'], ['#/acerca', 'Acerca de']];
 
 export async function launch() {
   if (!existsSync(HTML)) throw new Error('Falta zap-lab.html: ejecuta «npm run build»');

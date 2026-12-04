@@ -46,7 +46,7 @@ test('axe sin violaciones de contraste con los siete acentos, en claro y en oscu
     const { ctx, page } = await open(browser, { theme, bypassCSP: true, settings: { theme, accent }, state: STATE });
     assert.equal(await page.evaluate(() => document.documentElement.dataset.accent), accent);
     await page.addScriptTag({ content: AXE });
-    for (const hash of ['#/', '#/s/s02', '#/ajustes']) { await go(page, hash); bad.push(...await axe(page, `${theme}/${accent}${hash}`)); }
+    for (const hash of ['#/', '#/s/s02', '#/ajustes', '#/acerca']) { await go(page, hash); bad.push(...await axe(page, `${theme}/${accent}${hash}`)); }
     await ctx.close();
   }
   assert.deepEqual(bad, []);

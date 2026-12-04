@@ -1,11 +1,13 @@
-// ZAP Lab · comprueba que cada enlace del contenido (recursos y pruebas WSTG) responde 2xx o 3xx.
+// ZAP Lab · comprueba que cada enlace del contenido (recursos, pruebas WSTG y el ecosistema de «Acerca de») responde 2xx o 3xx.
+// Los perfiles del autor (LinkedIn, Hack The Box) no entran: rechazan a los robots aunque funcionen.
 // Uso: node scripts/links.mjs   (necesita red; no forma parte de la compilación)
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { RES, WSTG_T } = new Function(readFileSync(join(ROOT, 'src/data.js'), 'utf8') + '\nreturn { RES, WSTG_T };')();
-const urls = [...new Set([...Object.values(RES).map(r => r.u), ...Object.values(WSTG_T).map(w => w.u)])];
+const ECO_ALL = new Function(readFileSync(join(ROOT, 'src/about.js'), 'utf8') + '\nreturn ECO_ALL;')();
+const urls = [...new Set([...Object.values(RES).map(r => r.u), ...Object.values(WSTG_T).map(w => w.u), ...ECO_ALL.flatMap(x => [x.app, x.repo]).filter(Boolean)])];
 const UA = { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140 Safari/537.36' };
 async function check(u) {
   for (const method of ['HEAD', 'GET']) {
