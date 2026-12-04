@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licencia propietaria" src="https://img.shields.io/badge/LICENCIA-propietaria-B42318?style=flat"/></a>
-  <img alt="Versión 1.2.0" src="https://img.shields.io/badge/versi%C3%B3n-1.2.0-3D74F5?style=flat"/>
+  <img alt="Versión 1.2.1" src="https://img.shields.io/badge/versi%C3%B3n-1.2.1-3D74F5?style=flat"/>
   <img alt="ZAP 2.17" src="https://img.shields.io/badge/ZAP-2.17-00549E?style=flat"/>
   <img alt="OWASP WSTG v4.2" src="https://img.shields.io/badge/OWASP-WSTG%20v4.2-000000?style=flat&logo=owasp&logoColor=white"/>
   <img alt="Preparación eWPT" src="https://img.shields.io/badge/prep-eWPT-7B4FD1?style=flat"/>
@@ -95,7 +95,7 @@ El panel cuenta solo lo que has marcado. Funciona en el navegador, sin servidor 
         <img src="docs/assets/stack/pruebas.svg" height="48" alt="node:test">
         <img src="docs/assets/stack/navegador.svg" height="48" alt="Playwright">
         <img src="docs/assets/stack/accesibilidad.svg" height="48" alt="axe-core"><br>
-        <sub><code>node:test 16 · Playwright 18 · axe-core 100 pantallas, 0 violaciones · CI del laboratorio 3 · 146 enlaces</code></sub>
+        <sub><code>node:test 16 · Playwright 18 · axe-core 100 pantallas, 0 violaciones · CI del laboratorio 3 · 147 enlaces</code></sub>
       </td>
       <td valign="top"><code>╰─ ⌁ seguridad:</code><br><br>
         <img src="docs/assets/stack/csp.svg" height="48" alt="CSP">
@@ -106,7 +106,7 @@ El panel cuenta solo lo que has marcado. Funciona en el navegador, sin servidor 
   </tbody>
   <tfoot>
     <tr>
-      <td colspan="2"><code>version: 1.2.0&nbsp;&nbsp;·&nbsp;&nbsp;ZAP: 2.17.1&nbsp;&nbsp;·&nbsp;&nbsp;WSTG: v4.2&nbsp;&nbsp;·&nbsp;&nbsp;licencia: propietaria</code></td>
+      <td colspan="2"><code>version: 1.2.1&nbsp;&nbsp;·&nbsp;&nbsp;ZAP: 2.17.1&nbsp;&nbsp;·&nbsp;&nbsp;WSTG: v4.2&nbsp;&nbsp;·&nbsp;&nbsp;licencia: propietaria</code></td>
     </tr>
   </tfoot>
 </table>
@@ -296,7 +296,7 @@ npm run check                     # comprueba que zap-lab.html está al día (lo
 npm test                          # contenido, CSP, garantías de lab/ y cifras del README (16 pruebas)
 npm ci && npx playwright install chromium
 npm run test:e2e                  # Playwright (18 recorridos) y axe-core (100 pantallas)
-npm run links                     # que responden los 146 enlaces (necesita red)
+npm run links                     # que responden los 147 enlaces (necesita red)
 npm run capturas                  # regenera las capturas de este README
 npm run readme-assets             # regenera cabecera, pie, iconos y fichas de este README
 ```
@@ -328,6 +328,10 @@ flowchart TB
 - **Estado**: pasos, notas, plan y actividad en `zaplab:v1`; preferencias en `zaplab:settings`. Se sincroniza entre pestañas.
 
 ## <img src="docs/assets/icons/sparkles.svg" width="20" height="20" valign="middle"/> Novedades
+
+### 1.2.1 · Código abierto a la vista
+
+- El repositorio es público: «Acerca de» enseña «Ver el código en GitHub», «Código» en la tarjeta de ZAP Lab y «Abrir una incidencia».
 
 ### 1.2.0 · «Acerca de» como en el resto del ecosistema
 
@@ -368,7 +372,7 @@ El plan está en [ROADMAP.md](ROADMAP.md): las reglas que debe cumplir una versi
 | E2E (`tests/e2e.test.mjs`) | 18 | Las siete vistas y las 12 sesiones; marcar y desmarcar pasos (con recarga y celebración); notas con HTML que no se interpreta; plan de estudio; exportar; importar una copia válida y rechazar ficheros ajenos, rotos, de más de 2 MB y con *prototype pollution*; borrar solo tras escribir `BORRAR`; buscador con teclado; inglés sin restos en español; tema, acento y su memoria; CSP que bloquea un script y un manejador inyectados; móvil a 390 px sin desbordes en 19 pantallas; las cifras del Resumen dentro de su tarjeta de 390 a 1920 px, en los dos idiomas y con todo hecho; «Acerca de» con sus 18 proyectos, «Estás aquí», enlaces seguros, versión y sus cuatro accesos; sincronización entre pestañas; ninguna petición de red ni error en la consola. |
 | Accesibilidad (`tests/a11y.test.mjs`) | 100 pantallas | axe-core con WCAG 2.2 A y AA, contraste mejorado AAA (7:1) y buenas prácticas: 9 vistas, el buscador y el diálogo de borrado, en claro y en oscuro, a 1440 y a 390 px; y resumen, sesión, ajustes y «Acerca de» con los siete acentos en los dos temas. Cero violaciones. |
 | Laboratorio en CI (`.github/workflows/ci.yml`) | 3 trabajos | Levanta Juice Shop, DVWA y WebGoat; comprueba que solo escuchan en loopback y que no tienen salida; inicia sesión en DVWA, registra un usuario en WebGoat y WebWolf y ejecuta el plan baseline de ZAP (el informe queda como artefacto). |
-| Enlaces (`scripts/links.mjs`) | 146 | Que cada enlace del contenido y del ecosistema de «Acerca de» responde. Cada lunes, junto con el laboratorio. |
+| Enlaces (`scripts/links.mjs`) | 147 | Que cada enlace del contenido y del ecosistema de «Acerca de» responde. Cada lunes, junto con el laboratorio. |
 
 La [integración continua](.github/workflows/ci.yml) lo ejecuta todo en cada *push* y *pull request*, comprueba que `zap-lab.html` está al día con `src/` y audita las dependencias de desarrollo. Las acciones van fijadas por SHA y Dependabot propone sus subidas y las de las imágenes del laboratorio.
 
@@ -390,7 +394,7 @@ Cada defensa tiene su comprobación en las pruebas. Para informar de un fallo, l
 - [OWASP Web Security Testing Guide v4.2](https://wstg.owasp.org/v4.2/), citada con enlace versionado como recomienda OWASP.
 - [PortSwigger Web Security Academy](https://portswigger.net/web-security) para los laboratorios en línea.
 - [Ficha del eWPT de INE](https://ine.com/security/certifications/ewpt-certification) para los dominios del examen.
-- Los 146 enlaces se comprobaron antes de entrar y `scripts/links.mjs` los vuelve a comprobar cada lunes.
+- Los 147 enlaces se comprobaron antes de entrar y `scripts/links.mjs` los vuelve a comprobar cada lunes.
 
 ## <img src="docs/assets/icons/triangle-alert.svg" width="20" height="20" valign="middle"/> Limitaciones conocidas
 

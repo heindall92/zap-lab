@@ -5,9 +5,10 @@
    impide porque navegar no es conectar. La versión (APP_VERSION) la pone scripts/build.mjs desde package.json.
    Aquí no se llama a tx() al cargar: todo lo que depende del idioma va dentro de funciones. */
 const GH_ME = "https://github.com/heindall92", GH = GH_ME + "/", GHP = "https://heindall92.github.io/", ZAP_REPO = GH + "zap-lab";
-/* zap-lab y wstg-auditor son repositorios privados: un enlace a ellos da 404 a cualquier visitante, así que no se pintan
-   ni «Código», ni «Ver el código en GitHub», ni «Abrir una incidencia». Si publicas zap-lab, pon ZAP_PUBLIC a true. */
-const ZAP_PUBLIC = false;
+/* zap-lab es público desde la 1.2.1: «Ver el código en GitHub», «Código» y «Abrir una incidencia». wstg-auditor sigue
+   privado: un enlace a él daría 404 a cualquier visitante, así que su tarjeta solo lleva «Abrir». Si zap-lab volviera
+   a ser privado, pon ZAP_PUBLIC a false y desaparecen sus tres enlaces. */
+const ZAP_PUBLIC = true;
 const AUTHOR = {
   name: "Yoandy Ramírez Delgado", initials: "YR", mail: "yoandyramirezdelgado@gmail.com",
   role: "Junior Pentester · eJPTv2 · AI Governance (ISO 42001) · SysAdmin",
@@ -79,7 +80,7 @@ function viewAbout() {
       <li>${tx("Pruebas con", "Tests with")} Playwright (Apache-2.0) ${tx("y", "and")} axe-core (MPL-2.0). ${tx("El laboratorio Docker usa imágenes de terceros, cada una con su licencia (detalle en", "The Docker lab uses third-party images, each under its own licence (details in")} <code>THIRD-PARTY-NOTICES.md</code>).</li></ul></section>
     <section class="card" aria-labelledby="ab-dis"><h2 id="ab-dis">${ic("info", "sm")}${tx("Aviso", "Notice")}</h2><p>${tx("ZAP Lab es un proyecto independiente y educativo. No está afiliado, patrocinado ni respaldado por Checkmarx, la OWASP Foundation ni INE Security. ZAP es una marca de Checkmarx; eWPT es una marca de INE. Practica solo contra laboratorios propios o con permiso por escrito.", "ZAP Lab is an independent, educational project. It is not affiliated with, sponsored or endorsed by Checkmarx, the OWASP Foundation or INE Security. ZAP is a Checkmarx trademark; eWPT is an INE mark. Only practise against your own labs or with written permission.")}</p></section>
   </div>
-  <section class="card about-help" aria-labelledby="ab-help"><div class="grow"><h2 id="ab-help">${tx("¿Sigues con dudas?", "Still have questions?")}</h2><p class="muted">${tx(`Busca cualquier sesión, paso o recurso con el buscador (${isMac ? "⌘" : "Ctrl"} K) o escribe al autor: errores, enlaces caídos y propuestas de sesiones.`, `Search any session, step or resource with the search (${isMac ? "⌘" : "Ctrl"} K) or write to the author: bugs, broken links and session ideas.`)}</p></div>
+  <section class="card about-help" aria-labelledby="ab-help"><div class="grow"><h2 id="ab-help">${tx("¿Sigues con dudas?", "Still have questions?")}</h2><p class="muted">${ZAP_PUBLIC ? tx(`Busca cualquier sesión, paso o recurso con el buscador (${isMac ? "⌘" : "Ctrl"} K), abre una incidencia o escribe al autor: errores, enlaces caídos y propuestas de sesiones.`, `Search any session, step or resource with the search (${isMac ? "⌘" : "Ctrl"} K), open an issue or write to the author: bugs, broken links and session ideas.`) : tx(`Busca cualquier sesión, paso o recurso con el buscador (${isMac ? "⌘" : "Ctrl"} K) o escribe al autor: errores, enlaces caídos y propuestas de sesiones.`, `Search any session, step or resource with the search (${isMac ? "⌘" : "Ctrl"} K) or write to the author: bugs, broken links and session ideas.`)}</p></div>
     <div class="row"><button type="button" class="btn ghost sm" data-act="search">${ic("search", "sm")}${tx("Buscar", "Search")}</button>${ZAP_PUBLIC ? `<a class="btn ghost sm" href="${ZAP_REPO}/issues" ${EXT}>${ic("bug", "sm")}${tx("Abrir una incidencia", "Open an issue")}${NEWTAB()}</a>` : ""}<a class="btn primary sm" href="mailto:${AUTHOR.mail}?subject=ZAP%20Lab%20v${encodeURIComponent(APP_VERSION)}">${ic("mail", "sm")}${tx("Escribir al autor", "Write to the author")}</a></div></section>
   <p class="small faint about-foot">ZAP Lab v${esc(APP_VERSION)} · ${AUTHOR.name} · Huelva, España</p>
 </div>`;

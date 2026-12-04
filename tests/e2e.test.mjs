@@ -299,8 +299,13 @@ test('«Acerca de»: autor, los 18 proyectos con «Estás aquí» en ZAP Lab, en
   // Todo enlace externo: https, otra pestaña, sin opener ni referer y con aviso para lectores de pantalla
   const links = await page.locator('#main a[href^="http"]').evaluateAll(a => a.map(x => ({ href: x.href, target: x.target, rel: x.rel, sr: [...x.querySelectorAll('.sr')].map(s => s.textContent).join('') })));
   assert.ok(links.length >= 30, `enlaces externos: ${links.length}`);
-  // zap-lab y wstg-auditor son privados: ningún enlace a ellos (darían 404 a cualquier visitante)
-  assert.deepEqual(links.filter(l => /github\.com\/heindall92\/(zap-lab|wstg-auditor)\b/i.test(l.href)).map(l => l.href), []);
+  // zap-lab es público: botón al código, «Código» en su tarjeta e incidencias. wstg-auditor es privado: ningún enlace (daría 404).
+  assert.deepEqual(links.filter(l => /github\.com\/heindall92\/wstg-auditor\b/i.test(l.href)).map(l => l.href), []);
+  const zap = links.filter(l => l.href.startsWith('https://github.com/heindall92/zap-lab')).map(l => l.href).sort();
+  assert.deepEqual(zap, ['https://github.com/heindall92/zap-lab', 'https://github.com/heindall92/zap-lab', 'https://github.com/heindall92/zap-lab/issues']);
+  assert.equal(await page.locator('.about-ph a[href="https://github.com/heindall92/zap-lab"]').count(), 1, 'Ver el código en GitHub');
+  assert.equal(await here.locator('a', { hasText: 'Código' }).count(), 1, 'la tarjeta de ZAP Lab enseña su código');
+  assert.equal(await page.locator('.about-help a[href$="/zap-lab/issues"]').count(), 1, 'Abrir una incidencia');
   assert.equal(await page.locator('.eco[data-eco="darkspear"] a', { hasText: 'Código' }).count(), 1, 'Dark Spear sí enseña su código');
   for (const l of links) {
     assert.match(l.href, /^https:\/\//, l.href);
