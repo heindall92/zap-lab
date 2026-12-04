@@ -273,6 +273,25 @@ test('móvil a 390 px: barra de pestañas y ninguna vista se desborda', async ()
   await ctx.close();
 });
 
+test('las cifras del Resumen caben en su tarjeta, de 390 a 1920 px y en los dos idiomas', async () => {
+  // Peor caso: todo hecho («12 h 10 min», «68/68», «12/12») y un caso a medias («1 h 45 min», «15/68»).
+  const all = Object.fromEntries(SESSIONS.map(x => [x.id, x.steps.map(() => true)]));
+  const half = { s01: Array(6).fill(true), s02: Array(6).fill(true), s03: [true, true, true, false, false] };
+  const log = Array.from({ length: 30 }, (_, i) => ({ t: Date.now() - i * 864e5, s: 's01', i: 0, on: true }));
+  const bad = [];
+  for (const steps of [all, half]) for (const lang of ['es', 'en']) for (const width of [390, 768, 1100, 1180, 1280, 1366, 1536, 1920]) {
+    const { ctx, page } = await open(browser, { width, lang, settings: {}, state: { v: 1, updated: Date.now(), log, steps, notes: {}, plan: {} } });
+    await page.evaluate(() => document.fonts.ready);
+    const cut = await page.evaluate(() => [...document.querySelectorAll('.stat')].flatMap(s => {
+      const lim = s.getBoundingClientRect().right - parseFloat(getComputedStyle(s).paddingRight);
+      return [...s.children].filter(el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().right > lim + 0.5; }).map(el => el.textContent);
+    }));
+    if (cut.length) bad.push(`${lang} ${width}px: ${cut.join(' · ')}`);
+    await ctx.close();
+  }
+  assert.deepEqual(bad, []);
+});
+
 test('el progreso se sincroniza entre pestañas', async () => {
   const { ctx, page } = await open(browser);
   const p2 = await ctx.newPage(); await p2.goto(page.url()); await p2.waitForSelector('#main h1');

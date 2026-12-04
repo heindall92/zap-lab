@@ -25,6 +25,7 @@ Una versión solo se da por terminada cuando cumple todo esto:
 |---|---|
 | ✅ 1.0.0 | 12 sesiones, 68 pasos, 101 recursos, 16 pruebas WSTG v4.2, plan de estudio, buscador, exportar e importar. |
 | ✅ 1.1.0 | Laboratorio Docker aislado con ZAP sin interfaz; pruebas e2e y de accesibilidad de verdad; correcciones de móvil y contraste; README nuevo. |
+| ✅ 1.1.1 | Las cifras del Resumen ya no se cortan en escritorio (1100 a 1920 px); prueba E2E en 8 anchos. |
 
 ## Siguientes versiones
 

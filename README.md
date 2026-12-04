@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licencia propietaria" src="https://img.shields.io/badge/LICENCIA-propietaria-B42318?style=flat"/></a>
-  <img alt="Versión 1.1.0" src="https://img.shields.io/badge/versi%C3%B3n-1.1.0-3D74F5?style=flat"/>
+  <img alt="Versión 1.1.1" src="https://img.shields.io/badge/versi%C3%B3n-1.1.1-3D74F5?style=flat"/>
   <img alt="ZAP 2.17" src="https://img.shields.io/badge/ZAP-2.17-00549E?style=flat"/>
   <img alt="OWASP WSTG v4.2" src="https://img.shields.io/badge/OWASP-WSTG%20v4.2-000000?style=flat&logo=owasp&logoColor=white"/>
   <img alt="Preparación eWPT" src="https://img.shields.io/badge/prep-eWPT-7B4FD1?style=flat"/>
@@ -95,7 +95,7 @@ El panel cuenta solo lo que has marcado. Funciona en el navegador, sin servidor 
         <img src="docs/assets/stack/pruebas.svg" height="48" alt="node:test">
         <img src="docs/assets/stack/navegador.svg" height="48" alt="Playwright">
         <img src="docs/assets/stack/accesibilidad.svg" height="48" alt="axe-core"><br>
-        <sub><code>node:test 16 · Playwright 16 · axe-core 82 pantallas, 0 violaciones · CI del laboratorio 3 · 117 enlaces</code></sub>
+        <sub><code>node:test 16 · Playwright 17 · axe-core 82 pantallas, 0 violaciones · CI del laboratorio 3 · 117 enlaces</code></sub>
       </td>
       <td valign="top"><code>╰─ ⌁ seguridad:</code><br><br>
         <img src="docs/assets/stack/csp.svg" height="48" alt="CSP">
@@ -106,7 +106,7 @@ El panel cuenta solo lo que has marcado. Funciona en el navegador, sin servidor 
   </tbody>
   <tfoot>
     <tr>
-      <td colspan="2"><code>version: 1.1.0&nbsp;&nbsp;·&nbsp;&nbsp;ZAP: 2.17.1&nbsp;&nbsp;·&nbsp;&nbsp;WSTG: v4.2&nbsp;&nbsp;·&nbsp;&nbsp;licencia: propietaria</code></td>
+      <td colspan="2"><code>version: 1.1.1&nbsp;&nbsp;·&nbsp;&nbsp;ZAP: 2.17.1&nbsp;&nbsp;·&nbsp;&nbsp;WSTG: v4.2&nbsp;&nbsp;·&nbsp;&nbsp;licencia: propietaria</code></td>
     </tr>
   </tfoot>
 </table>
@@ -291,7 +291,7 @@ npm run build                     # genera zap-lab.html y dist/index.html desde 
 npm run check                     # comprueba que zap-lab.html está al día (lo hace la CI)
 npm test                          # contenido, CSP, garantías de lab/ y cifras del README (16 pruebas)
 npm ci && npx playwright install chromium
-npm run test:e2e                  # Playwright (16 recorridos) y axe-core (82 pantallas)
+npm run test:e2e                  # Playwright (17 recorridos) y axe-core (82 pantallas)
 npm run links                     # que responden los 117 enlaces (necesita red)
 npm run capturas                  # regenera las capturas de este README
 npm run readme-assets             # regenera cabecera, pie, iconos y fichas de este README
@@ -311,7 +311,7 @@ flowchart TB
   B --> H[zap-lab.html<br/>un solo archivo]
   H --> L[(localStorage<br/>zaplab:v1)]
   D --> T1[node:test<br/>contenido y CSP]
-  H --> T2[Playwright + axe<br/>16 recorridos · 82 pantallas]
+  H --> T2[Playwright + axe<br/>17 recorridos · 82 pantallas]
   subgraph lab["lab/"]
     K[compose.yaml] --> T3[node:test + CI<br/>aislamiento, login y escaneo]
   end
@@ -323,6 +323,10 @@ flowchart TB
 - **Estado**: pasos, notas, plan y actividad en `zaplab:v1`; preferencias en `zaplab:settings`. Se sincroniza entre pestañas.
 
 ## <img src="docs/assets/icons/sparkles.svg" width="20" height="20" valign="middle"/> Novedades
+
+### 1.1.1 · Cifras del Resumen que caben
+
+- **Corregido en escritorio**: de 1100 a 1920 px, el tiempo dedicado («1 h 45 min») se cortaba en su tarjeta y, hasta 1240 px, también «15/68». Las cuatro cifras van ahora en 2 × 2 junto al anillo, y una prueba recorre ocho anchos, los dos idiomas y el peor caso («12 h 10 min»).
 
 ### 1.1.0 · Laboratorio aislado y pruebas de verdad
 
@@ -349,7 +353,7 @@ El plan está en [ROADMAP.md](ROADMAP.md): las reglas que debe cumplir una versi
 | Contenido y CSP (`tests/data.test.mjs`) | 3 | Las 12 sesiones con textos en los dos idiomas; cada recurso, laboratorio y prueba WSTG citados existen; el HTML compilado no carga nada de fuera y su CSP cuadra con los hashes de lo incrustado, sin estilos ni manejadores en línea. |
 | Laboratorio (`tests/lab.test.mjs`) | 8 | Sobre el `docker compose config` resuelto: imágenes por digest, solo el gateway publica y solo en `127.0.0.1`, red de apps `internal`, `no-new-privileges` y `cap_drop: ALL` en todo, ZAP sin puertos, planes que solo apuntan a los laboratorios y con tope de tiempo, y `lab.sh` que se niega a publicar fuera de loopback. Probadas por mutación: abrir un puerto a `0.0.0.0` o quitar `internal` las hace fallar. |
 | Documentación (`tests/repo.test.mjs`) | 5 | Las cifras del README (sesiones, pasos, recursos, pruebas y pantallas de axe) salen de los datos y de las propias pruebas; la versión cuadra en README, CHANGELOG, hoja de ruta y `package.json`; cada imagen y enlace local existe; la app sigue sin dependencias. |
-| E2E (`tests/e2e.test.mjs`) | 16 | Las seis vistas y las 12 sesiones; marcar y desmarcar pasos (con recarga y celebración); notas con HTML que no se interpreta; plan de estudio; exportar; importar una copia válida y rechazar ficheros ajenos, rotos, de más de 2 MB y con *prototype pollution*; borrar solo tras escribir `BORRAR`; buscador con teclado; inglés sin restos en español; tema, acento y su memoria; CSP que bloquea un script y un manejador inyectados; móvil a 390 px sin desbordes en 18 pantallas; sincronización entre pestañas; ninguna petición de red ni error en la consola. |
+| E2E (`tests/e2e.test.mjs`) | 17 | Las seis vistas y las 12 sesiones; marcar y desmarcar pasos (con recarga y celebración); notas con HTML que no se interpreta; plan de estudio; exportar; importar una copia válida y rechazar ficheros ajenos, rotos, de más de 2 MB y con *prototype pollution*; borrar solo tras escribir `BORRAR`; buscador con teclado; inglés sin restos en español; tema, acento y su memoria; CSP que bloquea un script y un manejador inyectados; móvil a 390 px sin desbordes en 18 pantallas; las cifras del Resumen dentro de su tarjeta de 390 a 1920 px, en los dos idiomas y con todo hecho; sincronización entre pestañas; ninguna petición de red ni error en la consola. |
 | Accesibilidad (`tests/a11y.test.mjs`) | 82 pantallas | axe-core con WCAG 2.2 A y AA, contraste mejorado AAA (7:1) y buenas prácticas: 8 vistas, el buscador y el diálogo de borrado, en claro y en oscuro, a 1440 y a 390 px; y resumen, sesión y ajustes con los siete acentos en los dos temas. Cero violaciones. |
 | Laboratorio en CI (`.github/workflows/ci.yml`) | 3 trabajos | Levanta Juice Shop, DVWA y WebGoat; comprueba que solo escuchan en loopback y que no tienen salida; inicia sesión en DVWA, registra un usuario en WebGoat y WebWolf y ejecuta el plan baseline de ZAP (el informe queda como artefacto). |
 | Enlaces (`scripts/links.mjs`) | 117 | Que cada enlace del contenido responde. Cada lunes, junto con el laboratorio. |

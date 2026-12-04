@@ -2,6 +2,12 @@
 
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versionado semántico](https://semver.org/lang/es/).
 
+## [1.1.1] - 2026-12-04
+
+### Corregido
+- **Resumen en escritorio**: de 1100 a 1920 px el tiempo dedicado («1 h 45 min») se cortaba dentro de su tarjeta, y hasta 1240 px también «15/68»; con todo hecho («12 h 10 min», «68/68») fallaba desde 1100 px. Las cuatro cifras van en 2 × 2 en todos los anchos y el tiempo usa espacios duros, así que si no cabe parte entre horas y minutos y nunca deja una unidad suelta.
+- Nueva prueba E2E que mide cada cifra contra el borde de su tarjeta en 8 anchos (390 a 1920 px), en español e inglés, a medias y con todo hecho. Falla con el CSS anterior.
+
 ## [1.1.0] - 2026-12-04
 
 ### Añadido

@@ -1,6 +1,6 @@
 {
   "name": "zap-lab",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "ZAP Lab: guía de estudio interactiva de ZAP por sesiones para preparar el eWPT, con un laboratorio Docker aislado para las prácticas.",
   "author": "Yoandy Ramírez Delgado <yoandyramirezdelgado@gmail.com>",
