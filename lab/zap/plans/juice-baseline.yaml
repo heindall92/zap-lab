@@ -1,0 +1,49 @@
+# ZAP Lab · sesión 11 · plan del Automation Framework: equivalente a un baseline scan.
+# Explora Juice Shop (spider clásico + AJAX spider con Firefox headless) y solo escanea en pasivo: NO ataca.
+# Se lanza con: ./lab/lab.sh scan baseline   → informes en lab/reports/
+env:
+  contexts:
+    - name: juice-shop
+      urls: ["http://juice-shop:3000"]
+      includePaths: ["http://juice-shop:3000.*"]
+      excludePaths:
+        - "http://juice-shop:3000/socket.io.*"   # websocket: ruido sin valor para el pasivo
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+      scanOnlyInScope: true
+
+  - type: spider
+    parameters:
+      context: juice-shop
+      maxDuration: 2            # minutos
+
+  - type: spiderAjax
+    parameters:
+      context: juice-shop
+      browserId: firefox-headless
+      maxDuration: 3
+      numberOfBrowsers: 1
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk/reports
+      reportFile: juice-baseline.html
+      reportTitle: "ZAP Lab · Juice Shop · baseline (pasivo)"
+
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk/reports
+      reportFile: juice-baseline.json

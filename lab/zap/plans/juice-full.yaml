@@ -1,0 +1,59 @@
+# ZAP Lab · sesión 11 · plan del Automation Framework: equivalente a un full scan.
+# ATACA: añade escaneo activo. Solo contra el Juice Shop del laboratorio, que vive en una red sin salida.
+# Se lanza con: ./lab/lab.sh scan full   → informes en lab/reports/
+env:
+  contexts:
+    - name: juice-shop
+      urls: ["http://juice-shop:3000"]
+      includePaths: ["http://juice-shop:3000.*"]
+      excludePaths:
+        - "http://juice-shop:3000/socket.io.*"
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+      scanOnlyInScope: true
+
+  - type: spider
+    parameters:
+      context: juice-shop
+      maxDuration: 2
+
+  - type: spiderAjax
+    parameters:
+      context: juice-shop
+      browserId: firefox-headless
+      maxDuration: 3
+      numberOfBrowsers: 1
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+
+  - type: activeScan
+    parameters:
+      context: juice-shop
+      maxScanDurationInMins: 20     # tope duro: el escaneo completo de Juice Shop puede durar horas
+      maxRuleDurationInMins: 3
+      threadPerHost: 4
+    policyDefinition:
+      defaultStrength: medium
+      defaultThreshold: medium
+
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk/reports
+      reportFile: juice-full.html
+      reportTitle: "ZAP Lab · Juice Shop · full (activo)"
+
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk/reports
+      reportFile: juice-full.json
