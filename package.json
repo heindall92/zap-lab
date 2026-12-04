@@ -1,18 +1,28 @@
 {
   "name": "zap-lab",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "ZAP Lab: guía de estudio interactiva de ZAP by Checkmarx por sesiones para preparar el eWPT.",
+  "description": "ZAP Lab: guía de estudio interactiva de ZAP por sesiones para preparar el eWPT, con un laboratorio Docker aislado para las prácticas.",
   "author": "Yoandy Ramírez Delgado <yoandyramirezdelgado@gmail.com>",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "node scripts/build.mjs --check",
-    "test": "node --test tests/*.test.mjs",
-    "links": "node scripts/links.mjs"
+    "test": "node --test tests/data.test.mjs tests/lab.test.mjs tests/repo.test.mjs",
+    "test:e2e": "node --test tests/e2e.test.mjs tests/a11y.test.mjs",
+    "test:all": "npm run build && npm test && npm run test:e2e",
+    "links": "node scripts/links.mjs",
+    "capturas": "node scripts/capturas.mjs",
+    "readme-assets": "node scripts/readme-assets.mjs",
+    "lab": "bash lab/lab.sh"
   },
-  "engines": {
-    "node": ">=20"
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "lucide-static": "1.87.0",
+    "playwright": "1.65.2"
   }
 }

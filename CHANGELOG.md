@@ -1,0 +1,33 @@
+# Cambios
+
+Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versionado semántico](https://semver.org/lang/es/).
+
+## [1.1.0] - 2026-12-04
+
+### Añadido
+- **Laboratorio Docker** en `lab/`: Juice Shop 20.5.0, DVWA (+ MariaDB 11.8), WebGoat 2026.5 con WebWolf y ZAP 2.17.1 sin interfaz, fijados por versión y digest `sha256`. Las apps viven en una red `internal` sin salida; un gateway nginx sin privilegios y de solo lectura es lo único que publica, y solo en `127.0.0.1`. `no-new-privileges`, `cap_drop: ALL` y límites de memoria y procesos.
+- `lab/lab.sh`: `up juice|dvwa|webgoat|all`, `scan baseline|full`, `status`, `logs`, `down` y `reset`. Detecta puertos ocupados, se niega a publicar fuera de loopback sin `LAB_ALLOW_EXPOSE=1` y crea la base de datos de DVWA.
+- Planes del Automation Framework: `juice-baseline.yaml` (spider, AJAX spider y pasivo) y `juice-full.yaml` (activo, con tope de 20 minutos).
+- Pruebas en navegador: `tests/e2e.test.mjs` (16 recorridos con Playwright) y `tests/a11y.test.mjs` (axe-core en 82 pantallas, WCAG 2.2 AA, contraste AAA y buenas prácticas, con los siete acentos).
+- `tests/lab.test.mjs`: 8 garantías del laboratorio sobre el `docker compose config` resuelto.
+- CI: matriz que levanta cada laboratorio, comprueba loopback, ausencia de salida y login real, y ejecuta el plan baseline de ZAP; ejecución semanal con la comprobación de enlaces; acciones fijadas por SHA; Dependabot para acciones e imágenes.
+- `scripts/capturas.mjs` (capturas del README con progreso de ejemplo fijo) y `scripts/readme-assets.mjs` (cabecera, pie, iconos y fichas sin servicios externos).
+- `ROADMAP.md`, `SECURITY.md` y `THIRD-PARTY-NOTICES.md`.
+
+### Cambiado
+- README con la estructura de RiskManager-Jr, Rosetta y Blue-Jr: cabecera y pie propios (sin `capsule-render`), ficha `zap-lab.yaml` con iconos, mapa mental, novedades, calidad con las cifras que dan las pruebas, criterios, limitaciones y aviso de independencia.
+- La sesión 01 explica por qué no publicar un laboratorio con `docker run -p 3000:3000` y usa `./lab/lab.sh up juice`; la sesión 11 usa `./lab/lab.sh scan baseline`.
+- WebGoat en el puerto 8081: el 8080 es el proxy de ZAP de escritorio y chocaban.
+
+### Corregido
+- **Móvil**: a 390 px las 12 sesiones se salían 56 px por la derecha (las rejillas `.split` y `.stack` crecían con el contenido más ancho). Ahora `minmax(0, 1fr)`.
+- **Contraste por debajo de 7:1** (AAA) en el buscador (subtítulo de la fila elegida y contadores de las categorías), en la vista actual de la barra lateral y de la barra de pestañas, y en el estado «En curso» en claro. El texto sobre fondos teñidos va en tinta y el acento queda para iconos e indicadores.
+- **Nombres accesibles** del buscador y de los botones de idioma que no contenían su texto visible (WCAG 2.5.3).
+- La lista de resultados del buscador, desplazable, ahora se puede alcanzar con el teclado.
+- `lab.sh`: un `trap RETURN` global abortaba `up dvwa` con el laboratorio ya listo.
+- WebGoat: el healthcheck de su imagen usa `curl`, que no trae, y siempre daba *unhealthy*; los usuarios se perdían al reiniciar.
+
+## [1.0.0] - 2026-12-04
+
+### Añadido
+- Primera versión: 12 sesiones, 68 pasos, 101 recursos y 16 pruebas WSTG v4.2; resumen, plan de estudio, buscador, exportar e importar; tema claro y oscuro, siete acentos, español e inglés; un solo HTML con CSP por hashes.

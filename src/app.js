@@ -463,7 +463,7 @@ function openPalette(ev) {
     <div class="sc-bar">${ic("search")}<input id="pq" role="combobox" aria-expanded="true" aria-controls="plist" aria-autocomplete="list" aria-describedby="sc-help" autocomplete="off" spellcheck="false" placeholder="${tx("Busca sesiones, pasos, recursos o pruebas WSTG…", "Search sessions, steps, resources or WSTG tests…")}" aria-label="${tx("Buscar", "Search")}"><kbd>Esc</kbd></div>
     <div class="sc-body">
       <div class="sc-head"><span class="sc-label" id="sc-lab"></span><span class="sc-acts"></span></div>
-      <div class="sc-listwrap"><span class="sc-sheet" aria-hidden="true"></span><div id="plist" class="sc-list" role="listbox" aria-labelledby="sc-lab"></div></div>
+      <div class="sc-listwrap" tabindex="0" aria-label="${tx("Resultados", "Results")}"><span class="sc-sheet" aria-hidden="true"></span><div id="plist" class="sc-list" role="listbox" aria-labelledby="sc-lab"></div></div>
       <div class="sc-chips" role="group" aria-label="${tx("Categorías de la búsqueda", "Search categories")}"></div>
       <p class="sc-foot small faint" id="sc-help"><kbd>↑</kbd><kbd>↓</kbd> ${tx("moverte", "move")} · <kbd>Enter</kbd> ${tx("abrir", "open")} · <kbd>${tx("Supr", "Del")}</kbd> ${tx("quitar reciente", "remove recent")} · <kbd>Esc</kbd> ${tx("borrar / cerrar", "clear / close")}</p>
     </div></div>`, { raw: true });
@@ -717,8 +717,8 @@ function shellHtml() {
         <nav class="crumbs" id="crumbs" aria-label="${tx("Ruta", "Breadcrumb")}"></nav>
         <span class="saved" id="saved" role="status"></span>
         <div class="tacts">
-          <button type="button" class="search-pill" data-act="search" data-search-pill aria-label="${tx("Buscar", "Search")}" aria-keyshortcuts="${isMac ? "Meta+K" : "Control+K"}">${ic("search", "sm")}<span class="t">${tx("Buscar…", "Search…")}</span><kbd>${isMac ? "⌘" : "Ctrl"} K</kbd></button>
-          <div class="lang" role="group" aria-label="${tx("Idioma", "Language")}"><button type="button" data-act="lang" data-v="es" aria-pressed="${LANG === "es"}" lang="es" aria-label="Español">ES</button><button type="button" data-act="lang" data-v="en" aria-pressed="${LANG === "en"}" lang="en" aria-label="English">EN</button></div>
+          <button type="button" class="search-pill" data-act="search" data-search-pill aria-label="${tx("Buscar…", "Search…")} ${isMac ? "⌘" : "Ctrl"} K" aria-keyshortcuts="${isMac ? "Meta+K" : "Control+K"}">${ic("search", "sm")}<span class="t">${tx("Buscar…", "Search…")}</span><kbd>${isMac ? "⌘" : "Ctrl"} K</kbd></button>
+          <div class="lang" role="group" aria-label="${tx("Idioma", "Language")}"><button type="button" data-act="lang" data-v="es" aria-pressed="${LANG === "es"}" lang="es" aria-label="ES · Español">ES</button><button type="button" data-act="lang" data-v="en" aria-pressed="${LANG === "en"}" lang="en" aria-label="EN · English">EN</button></div>
           ${themeBtnHtml()}
           <a class="iconbtn opt" href="#/ajustes" aria-label="${tx("Ajustes", "Settings")}" title="${tx("Ajustes", "Settings")}">${ic("settings")}</a>
         </div></div></header>
