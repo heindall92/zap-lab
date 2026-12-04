@@ -2,6 +2,12 @@
 
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versionado semántico](https://semver.org/lang/es/).
 
+## [1.2.1] - 2026-12-04
+
+### Cambiado
+- El repositorio pasa a ser público (`ZAP_PUBLIC = true`): «Acerca de» enseña «Ver el código en GitHub», «Código» en la tarjeta de ZAP Lab y «Abrir una incidencia», y la ayuda vuelve a mencionar las incidencias. WSTG Auditor sigue privado y su tarjeta solo lleva «Abrir».
+- Antes de publicarlo se revisó el historial completo (14 commits de todas las ramas y PR, 286 blobs) en busca de secretos: solo aparecen las credenciales públicas por defecto de DVWA y los usuarios desechables que crea la CI.
+
 ## [1.2.0] - 2026-12-04
 
 ### Añadido

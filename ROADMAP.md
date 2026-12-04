@@ -26,6 +26,7 @@ Una versión solo se da por terminada cuando cumple todo esto:
 | ✅ 1.0.0 | 12 sesiones, 68 pasos, 101 recursos, 16 pruebas WSTG v4.2, plan de estudio, buscador, exportar e importar. |
 | ✅ 1.1.0 | Laboratorio Docker aislado con ZAP sin interfaz; pruebas e2e y de accesibilidad de verdad; correcciones de móvil y contraste; README nuevo. |
 | ✅ 1.2.0 | «Acerca de» como en el resto del ecosistema: autor, 18 proyectos con «Estás aquí», privacidad, licencias y aviso. |
+| ✅ 1.2.1 | Repositorio público: «Acerca de» enseña el código y las incidencias. |
 
 ## Siguientes versiones
 
