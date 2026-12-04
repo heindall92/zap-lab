@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="__PROD_URL__"><img alt="Abrir ZAP Lab" src="https://img.shields.io/badge/ABRIR-__PROD_HOST_BADGE__-3D74F5?style=for-the-badge"/></a>
+  <a href="https://zap-lab-heindall92.vercel.app"><img alt="Abrir ZAP Lab" src="https://img.shields.io/badge/ABRIR-zap--lab--heindall92.vercel.app-3D74F5?style=for-the-badge"/></a>
 </p>
 
 <p align="center">
