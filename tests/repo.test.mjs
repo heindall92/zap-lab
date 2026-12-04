@@ -29,10 +29,11 @@ test('las cifras de pruebas del README cuadran con las pruebas que hay', () => {
   assert.match(README, new RegExp(`\\(\`tests/repo\\.test\\.mjs\`\\) \\| ${tests('tests/repo.test.mjs')} \\|`));
   assert.match(README, new RegExp(`\\(\`tests/e2e\\.test\\.mjs\`\\) \\| ${e2e} \\|`));
   assert.ok(README.includes(`node:test ${unit} · Playwright ${e2e}`), 'ficha de pruebas de la tabla yaml');
-  // axe: 4 combinaciones × (vistas + 2 sesiones + buscador + diálogo) + 2 temas × 7 acentos × 3 pantallas
+  // axe: 4 combinaciones × (vistas + 2 sesiones + buscador + diálogo) + 2 temas × 7 acentos × las pantallas de cada acento
   const a11y = rd('tests/a11y.test.mjs'), views = (rd('tests/_browser.mjs').match(/\['#\//g) || []).length;
   const acc = (a11y.match(/const ACCENTS = \[([^\]]*)\]/)[1].match(/'/g).length / 2);
-  const screens = 4 * (views + 2 + 2) + 2 * acc * 3;
+  const perAccent = (a11y.match(/for \(const hash of \[([^\]]*)\]\)/)[1].match(/'/g).length / 2);
+  const screens = 4 * (views + 2 + 2) + 2 * acc * perAccent;
   assert.ok(README.includes(`axe-core ${screens} pantallas`) && README.includes(`| ${screens} pantallas |`), `axe: ${screens} pantallas`);
 });
 

@@ -1,4 +1,4 @@
-// ZAP Lab · compilación: concatena data.js, los iconos y app.js en un único HTML con CSS, fuentes e iconos incrustados,
+// ZAP Lab · compilación: concatena data.js, los iconos, about.js y app.js en un único HTML con CSS, fuentes e iconos incrustados,
 // y fija la CSP con los hashes sha256 del script y el estilo. Sin dependencias: solo Node.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -20,6 +20,9 @@ function iconNames(src) {
   const names = new Set(['moon', 'sun']);
   for (const m of src.matchAll(/\bic\(([^)]*)\)/g)) for (const q of m[1].matchAll(/"([a-z0-9-]+)"/g)) names.add(q[1]);
   for (const m of src.matchAll(/\bicon: "([a-z0-9-]+)"/g)) names.add(m[1]);
+  // «Acerca de» (src/about.js): eco("id", "Nombre", "icono", …) y lnk("icono", …)
+  for (const m of src.matchAll(/\beco\("[^"]*", "[^"]*", "([a-z0-9-]+)"/g)) names.add(m[1]);
+  for (const m of src.matchAll(/\blnk\("([a-z0-9-]+)"/g)) names.add(m[1]);
   const cats = /const SC_CATS = (.*);/.exec(src); if (cats) for (const m of cats[1].matchAll(/, "([a-z0-9-]+)"\]/g)) names.add(m[1]);
   const kind = /const KIND_ICON = \{([^}]*)\}/.exec(src); if (kind) for (const q of kind[1].matchAll(/: "([a-z0-9-]+)"/g)) names.add(q[1]);
   // toast(…, "icono") y mhead(…, "icono"): se aceptan solo si existen en Lucide (el patrón también atrapa textos cortos)
@@ -39,8 +42,8 @@ function iconChunk(src) {
 const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#3d78ff"/><g fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(12 12) scale(1.6667)"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></g></svg>`;
 
 export function build() {
-  const app = rd('src/app.js'), data = rd('src/data.js');
-  const script = [`/* src/data.js */\n${data}`, iconChunk(app + data), `/* src/app.js */\n${app}`].join('\n');
+  const app = rd('src/app.js'), data = rd('src/data.js'), about = rd('src/about.js');
+  const script = [`/* src/data.js */\n${data}`, iconChunk(app + data + about), `/* src/about.js */\n${about}`, `/* src/app.js */\n${app}`].join('\n');
   let style = rd('src/style.css') + '\n' + rd('src/pin.css');
   for (const [k, p] of Object.entries(FONTS)) style = style.replace(k, `data:font/woff2;base64,${b64(p)}`);
   if (/__FONT_/.test(style)) throw new Error('Falta incrustar una fuente');

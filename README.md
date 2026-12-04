@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licencia propietaria" src="https://img.shields.io/badge/LICENCIA-propietaria-B42318?style=flat"/></a>
-  <img alt="Versión 1.1.0" src="https://img.shields.io/badge/versi%C3%B3n-1.1.0-3D74F5?style=flat"/>
+  <img alt="Versión 1.2.0" src="https://img.shields.io/badge/versi%C3%B3n-1.2.0-3D74F5?style=flat"/>
   <img alt="ZAP 2.17" src="https://img.shields.io/badge/ZAP-2.17-00549E?style=flat"/>
   <img alt="OWASP WSTG v4.2" src="https://img.shields.io/badge/OWASP-WSTG%20v4.2-000000?style=flat&logo=owasp&logoColor=white"/>
   <img alt="Preparación eWPT" src="https://img.shields.io/badge/prep-eWPT-7B4FD1?style=flat"/>
@@ -87,7 +87,7 @@ El panel cuenta solo lo que has marcado. Funciona en el navegador, sin servidor 
         <img src="docs/assets/stack/lucide.svg" height="48" alt="Lucide">
         <img src="docs/assets/stack/nodejs.svg" height="48" alt="Node.js">
         <img src="docs/assets/stack/githubactions.svg" height="48" alt="GitHub Actions"><br>
-        <sub><code>JavaScript sin dependencias · HTML · CSS · 53 iconos Lucide · Geist · Pin UI · build con Node.js</code></sub>
+        <sub><code>JavaScript sin dependencias · HTML · CSS · 75 iconos Lucide · Geist · Pin UI · build con Node.js</code></sub>
       </td>
     </tr>
     <tr>
@@ -95,7 +95,7 @@ El panel cuenta solo lo que has marcado. Funciona en el navegador, sin servidor 
         <img src="docs/assets/stack/pruebas.svg" height="48" alt="node:test">
         <img src="docs/assets/stack/navegador.svg" height="48" alt="Playwright">
         <img src="docs/assets/stack/accesibilidad.svg" height="48" alt="axe-core"><br>
-        <sub><code>node:test 16 · Playwright 16 · axe-core 82 pantallas, 0 violaciones · CI del laboratorio 3 · 117 enlaces</code></sub>
+        <sub><code>node:test 16 · Playwright 17 · axe-core 100 pantallas, 0 violaciones · CI del laboratorio 3 · 146 enlaces</code></sub>
       </td>
       <td valign="top"><code>╰─ ⌁ seguridad:</code><br><br>
         <img src="docs/assets/stack/csp.svg" height="48" alt="CSP">
@@ -106,7 +106,7 @@ El panel cuenta solo lo que has marcado. Funciona en el navegador, sin servidor 
   </tbody>
   <tfoot>
     <tr>
-      <td colspan="2"><code>version: 1.1.0&nbsp;&nbsp;·&nbsp;&nbsp;ZAP: 2.17.1&nbsp;&nbsp;·&nbsp;&nbsp;WSTG: v4.2&nbsp;&nbsp;·&nbsp;&nbsp;licencia: propietaria</code></td>
+      <td colspan="2"><code>version: 1.2.0&nbsp;&nbsp;·&nbsp;&nbsp;ZAP: 2.17.1&nbsp;&nbsp;·&nbsp;&nbsp;WSTG: v4.2&nbsp;&nbsp;·&nbsp;&nbsp;licencia: propietaria</code></td>
     </tr>
   </tfoot>
 </table>
@@ -218,6 +218,7 @@ mindmap
 | <img src="docs/assets/icons/library.svg" width="18"/> | **Recursos** | `#/recursos` | Los 101 enlaces, filtrables por tipo (docs, vídeos, laboratorios, cursos) y por texto |
 | <img src="docs/assets/icons/shield-check.svg" width="18"/> | **WSTG** | `#/wstg` | Las pruebas de la WSTG v4.2 que cubre el curso y en qué sesiones se practican |
 | <img src="docs/assets/icons/settings.svg" width="18"/> | **Ajustes** | `#/ajustes` | Tema, color de acento, idioma, efecto del cambio de tema, exportar, importar y borrar |
+| <img src="docs/assets/icons/info.svg" width="18"/> | **Acerca de** | `#/acerca` | Versión, autor con sus enlaces, el ecosistema de 18 proyectos con «Estás aquí» en ZAP Lab, privacidad, licencias y aviso. Se abre con el icono «i» de arriba, desde la barra lateral, desde Ajustes o con el buscador |
 | <img src="docs/assets/icons/search.svg" width="18"/> | **Buscador** | <kbd>Ctrl</kbd> + <kbd>K</kbd> | Sesiones, pasos, recursos, pruebas WSTG, páginas y acciones, con recientes y categorías |
 
 ## <img src="docs/assets/icons/image.svg" width="20" height="20" valign="middle"/> Capturas
@@ -231,6 +232,7 @@ mindmap
 | WSTG | <img src="docs/img/readme/wstg-dark.png" width="400" alt="Pruebas WSTG en tema oscuro"/> | <img src="docs/img/readme/wstg-light.png" width="400" alt="Pruebas WSTG en tema claro"/> |
 | Buscador | <img src="docs/img/readme/buscador-dark.png" width="400" alt="Buscador en tema oscuro"/> | <img src="docs/img/readme/buscador-light.png" width="400" alt="Buscador en tema claro"/> |
 | Ajustes | <img src="docs/img/readme/ajustes-dark.png" width="400" alt="Ajustes en tema oscuro"/> | <img src="docs/img/readme/ajustes-light.png" width="400" alt="Ajustes en tema claro"/> |
+| Acerca de | <img src="docs/img/readme/acerca-dark.png" width="400" alt="Acerca de en tema oscuro: autor, enlaces y ecosistema con Estás aquí en ZAP Lab"/> | <img src="docs/img/readme/acerca-light.png" width="400" alt="Acerca de en tema claro: autor, enlaces y ecosistema con Estás aquí en ZAP Lab"/> |
 
 **Móvil**
 
@@ -239,6 +241,8 @@ mindmap
   <img src="docs/img/readme/movil-sesion-dark.png" width="200" alt="Sesión en móvil, tema oscuro"/>
   <img src="docs/img/readme/movil-resumen-light.png" width="200" alt="Resumen en móvil, tema claro"/>
   <img src="docs/img/readme/movil-sesion-light.png" width="200" alt="Sesión en móvil, tema claro"/>
+  <img src="docs/img/readme/movil-acerca-dark.png" width="200" alt="Acerca de en móvil, tema oscuro"/>
+  <img src="docs/img/readme/movil-acerca-light.png" width="200" alt="Acerca de en móvil, tema claro"/>
 </p>
 
 ## <img src="docs/assets/icons/container.svg" width="20" height="20" valign="middle"/> Laboratorio local
@@ -291,8 +295,8 @@ npm run build                     # genera zap-lab.html y dist/index.html desde 
 npm run check                     # comprueba que zap-lab.html está al día (lo hace la CI)
 npm test                          # contenido, CSP, garantías de lab/ y cifras del README (16 pruebas)
 npm ci && npx playwright install chromium
-npm run test:e2e                  # Playwright (16 recorridos) y axe-core (82 pantallas)
-npm run links                     # que responden los 117 enlaces (necesita red)
+npm run test:e2e                  # Playwright (17 recorridos) y axe-core (100 pantallas)
+npm run links                     # que responden los 146 enlaces (necesita red)
 npm run capturas                  # regenera las capturas de este README
 npm run readme-assets             # regenera cabecera, pie, iconos y fichas de este README
 ```
@@ -304,6 +308,7 @@ flowchart TB
   subgraph src["src/ (lo que se edita)"]
     D[data.js<br/>12 sesiones · 101 recursos · 16 pruebas WSTG]
     A[app.js<br/>vistas · estado · eventos]
+    AB[about.js<br/>Acerca de · ecosistema]
     C[style.css + pin.css]
   end
   V[vendor/<br/>Lucide · Geist] --> B
@@ -311,18 +316,28 @@ flowchart TB
   B --> H[zap-lab.html<br/>un solo archivo]
   H --> L[(localStorage<br/>zaplab:v1)]
   D --> T1[node:test<br/>contenido y CSP]
-  H --> T2[Playwright + axe<br/>16 recorridos · 82 pantallas]
+  H --> T2[Playwright + axe<br/>17 recorridos · 100 pantallas]
   subgraph lab["lab/"]
     K[compose.yaml] --> T3[node:test + CI<br/>aislamiento, login y escaneo]
   end
 ```
 
-- **Una página con rutas** (`#/`, `#/sesiones`, `#/s/sNN`, `#/recursos`, `#/wstg`, `#/ajustes`), barra lateral en escritorio y barra de pestañas en móvil.
+- **Una página con rutas** (`#/`, `#/sesiones`, `#/s/sNN`, `#/recursos`, `#/wstg`, `#/ajustes`, `#/acerca`), barra lateral en escritorio y barra de pestañas en móvil.
 - **Componentes de Pin UI** adaptados: cambio de tema con efecto gota, lluvia o fundido; buscador que crece desde el botón; pestañas líquidas; tarjeta de tareas; calendario de estudio y zona para soltar archivos.
 - **Diseño**: sombras suaves sin bordes, contraste de 7:1 o más en el texto, tema claro y oscuro, 7 colores de acento, español e inglés. Respeta `prefers-reduced-motion` y `prefers-reduced-transparency`.
 - **Estado**: pasos, notas, plan y actividad en `zaplab:v1`; preferencias en `zaplab:settings`. Se sincroniza entre pestañas.
 
 ## <img src="docs/assets/icons/sparkles.svg" width="20" height="20" valign="middle"/> Novedades
+
+### 1.2.0 · «Acerca de» como en el resto del ecosistema
+
+- **Página «Acerca de»** (`#/acerca`), con la misma estructura que Megalodon y WSTG Auditor:
+  - la versión, tomada de `package.json` al compilar;
+  - el autor con LinkedIn, GitHub, portafolio, Hack The Box y correo;
+  - el ecosistema en tres grupos: pentesting y auditoría web (ZAP Lab con «Estás aquí», WSTG Auditor, curl-lab y Dark Spear), laboratorios (6) y herramientas GRC y de seguridad (8), cada uno con «Abrir» si tiene web publicada y «Código» si su repositorio es público;
+  - privacidad, licencias, aviso de independencia y una tarjeta de ayuda con el buscador, las incidencias y el correo.
+- **Cuatro accesos**: el icono «i» de la barra superior (también en el móvil), la barra lateral, Ajustes y el buscador.
+- **Pruebas**: un recorrido nuevo comprueba los 18 proyectos, que solo ZAP Lab lleva «Estás aquí», que todo enlace externo es `https` y abre aparte con `noopener noreferrer` y aviso para lectores de pantalla, la versión y los cuatro accesos; axe audita la página en los dos temas, a 1440 y 390 px y con los siete acentos.
 
 ### 1.1.0 · Laboratorio aislado y pruebas de verdad
 
@@ -349,10 +364,10 @@ El plan está en [ROADMAP.md](ROADMAP.md): las reglas que debe cumplir una versi
 | Contenido y CSP (`tests/data.test.mjs`) | 3 | Las 12 sesiones con textos en los dos idiomas; cada recurso, laboratorio y prueba WSTG citados existen; el HTML compilado no carga nada de fuera y su CSP cuadra con los hashes de lo incrustado, sin estilos ni manejadores en línea. |
 | Laboratorio (`tests/lab.test.mjs`) | 8 | Sobre el `docker compose config` resuelto: imágenes por digest, solo el gateway publica y solo en `127.0.0.1`, red de apps `internal`, `no-new-privileges` y `cap_drop: ALL` en todo, ZAP sin puertos, planes que solo apuntan a los laboratorios y con tope de tiempo, y `lab.sh` que se niega a publicar fuera de loopback. Probadas por mutación: abrir un puerto a `0.0.0.0` o quitar `internal` las hace fallar. |
 | Documentación (`tests/repo.test.mjs`) | 5 | Las cifras del README (sesiones, pasos, recursos, pruebas y pantallas de axe) salen de los datos y de las propias pruebas; la versión cuadra en README, CHANGELOG, hoja de ruta y `package.json`; cada imagen y enlace local existe; la app sigue sin dependencias. |
-| E2E (`tests/e2e.test.mjs`) | 16 | Las seis vistas y las 12 sesiones; marcar y desmarcar pasos (con recarga y celebración); notas con HTML que no se interpreta; plan de estudio; exportar; importar una copia válida y rechazar ficheros ajenos, rotos, de más de 2 MB y con *prototype pollution*; borrar solo tras escribir `BORRAR`; buscador con teclado; inglés sin restos en español; tema, acento y su memoria; CSP que bloquea un script y un manejador inyectados; móvil a 390 px sin desbordes en 18 pantallas; sincronización entre pestañas; ninguna petición de red ni error en la consola. |
-| Accesibilidad (`tests/a11y.test.mjs`) | 82 pantallas | axe-core con WCAG 2.2 A y AA, contraste mejorado AAA (7:1) y buenas prácticas: 8 vistas, el buscador y el diálogo de borrado, en claro y en oscuro, a 1440 y a 390 px; y resumen, sesión y ajustes con los siete acentos en los dos temas. Cero violaciones. |
+| E2E (`tests/e2e.test.mjs`) | 17 | Las siete vistas y las 12 sesiones; marcar y desmarcar pasos (con recarga y celebración); notas con HTML que no se interpreta; plan de estudio; exportar; importar una copia válida y rechazar ficheros ajenos, rotos, de más de 2 MB y con *prototype pollution*; borrar solo tras escribir `BORRAR`; buscador con teclado; inglés sin restos en español; tema, acento y su memoria; CSP que bloquea un script y un manejador inyectados; móvil a 390 px sin desbordes en 19 pantallas; «Acerca de» con sus 18 proyectos, «Estás aquí», enlaces seguros, versión y sus cuatro accesos; sincronización entre pestañas; ninguna petición de red ni error en la consola. |
+| Accesibilidad (`tests/a11y.test.mjs`) | 100 pantallas | axe-core con WCAG 2.2 A y AA, contraste mejorado AAA (7:1) y buenas prácticas: 9 vistas, el buscador y el diálogo de borrado, en claro y en oscuro, a 1440 y a 390 px; y resumen, sesión, ajustes y «Acerca de» con los siete acentos en los dos temas. Cero violaciones. |
 | Laboratorio en CI (`.github/workflows/ci.yml`) | 3 trabajos | Levanta Juice Shop, DVWA y WebGoat; comprueba que solo escuchan en loopback y que no tienen salida; inicia sesión en DVWA, registra un usuario en WebGoat y WebWolf y ejecuta el plan baseline de ZAP (el informe queda como artefacto). |
-| Enlaces (`scripts/links.mjs`) | 117 | Que cada enlace del contenido responde. Cada lunes, junto con el laboratorio. |
+| Enlaces (`scripts/links.mjs`) | 146 | Que cada enlace del contenido y del ecosistema de «Acerca de» responde. Cada lunes, junto con el laboratorio. |
 
 La [integración continua](.github/workflows/ci.yml) lo ejecuta todo en cada *push* y *pull request*, comprueba que `zap-lab.html` está al día con `src/` y audita las dependencias de desarrollo. Las acciones van fijadas por SHA y Dependabot propone sus subidas y las de las imágenes del laboratorio.
 
@@ -374,7 +389,7 @@ Cada defensa tiene su comprobación en las pruebas. Para informar de un fallo, l
 - [OWASP Web Security Testing Guide v4.2](https://wstg.owasp.org/v4.2/), citada con enlace versionado como recomienda OWASP.
 - [PortSwigger Web Security Academy](https://portswigger.net/web-security) para los laboratorios en línea.
 - [Ficha del eWPT de INE](https://ine.com/security/certifications/ewpt-certification) para los dominios del examen.
-- Los 117 enlaces se comprobaron con `curl` antes de entrar y `scripts/links.mjs` los vuelve a comprobar cada lunes.
+- Los 146 enlaces se comprobaron antes de entrar y `scripts/links.mjs` los vuelve a comprobar cada lunes.
 
 ## <img src="docs/assets/icons/triangle-alert.svg" width="20" height="20" valign="middle"/> Limitaciones conocidas
 
@@ -392,6 +407,7 @@ zap-lab/
 ├── 🧩 src/
 │   ├── index.html                Plantilla con la CSP
 │   ├── data.js                   12 sesiones · 101 recursos · pruebas WSTG v4.2
+│   ├── about.js                  «Acerca de»: versión, autor y ecosistema
 │   ├── app.js                    Vistas, estado, componentes y eventos
 │   ├── style.css                 Tokens, temas, acentos, barra lateral y móvil
 │   └── pin.css                   Componentes de Pin UI

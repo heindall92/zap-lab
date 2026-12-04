@@ -528,11 +528,12 @@ const PAGES = [
   { id: "res", hash: "#/recursos", icon: "library", label: () => tx("Recursos", "Resources") },
   { id: "wstg", hash: "#/wstg", icon: "shield-check", label: () => tx("Mapa WSTG", "WSTG map") },
   { id: "settings", hash: "#/ajustes", icon: "settings", label: () => tx("Ajustes", "Settings") },
+  { id: "about", hash: "#/acerca", icon: "info", label: () => tx("Acerca de", "About"), tab: false },
 ];
 function route() {
   const h = location.hash.replace(/^#\/?/, ""), [a, b] = h.split("/");
   if (a === "s" && SESSIONS.some(x => x.id === b)) return { name: "session", id: b };
-  return { name: { sesiones: "sessions", recursos: "res", wstg: "wstg", ajustes: "settings" }[a] || "home" };
+  return { name: { sesiones: "sessions", recursos: "res", wstg: "wstg", ajustes: "settings", acerca: "about" }[a] || "home" };
 }
 let NAV_OPTS = {}, firstRender = true;
 function go(hash, opts = {}) { NAV_OPTS = opts; const cur = location.hash || "#/"; if (cur === hash) render(); else location.hash = hash; }
@@ -682,9 +683,8 @@ function viewSettings() {
       ${row(tx("Borrar progreso", "Delete progress"), tx("Deja la app como nueva en este navegador.", "Resets the app in this browser."), `<button type="button" class="btn danger" data-act="reset">${ic("trash-2", "sm")}${tx("Borrar", "Delete")}</button>`)}
     </section>
   </div>
-  <section class="card prose" data-sty="margin-top:16px" aria-labelledby="h-about"><div class="h2row">${ic("info")}<h2 id="h-about">${tx("Acerca de", "About")}</h2></div>
-    <p>${tx("ZAP Lab es una guía de estudio práctica de ZAP by Checkmarx (antes OWASP ZAP) para preparar el eWPT. Practica solo contra laboratorios propios o con permiso por escrito.", "ZAP Lab is a hands-on study guide for ZAP by Checkmarx (formerly OWASP ZAP) to prepare for the eWPT. Only practise against your own labs or with written permission.")}</p>
-    <p class="small muted">© 2026 Yoandy Ramírez Delgado · Huelva, España · ${tx("Licencia propietaria, todos los derechos reservados.", "Proprietary licence, all rights reserved.")} ${tx("Componentes adaptados de", "Components adapted from")} <a href="https://www.pinui.xyz/" target="_blank" rel="noopener noreferrer">Pin UI${NEWTAB()}</a> (MIT) · ${tx("iconos", "icons")} <a href="https://lucide.dev/" target="_blank" rel="noopener noreferrer">Lucide${NEWTAB()}</a> (ISC) · ${tx("tipografía", "typeface")} Geist (OFL). ${tx("ZAP es una marca de Checkmarx; este proyecto no está afiliado.", "ZAP is a Checkmarx trademark; this project is not affiliated.")}</p>
+  <section class="card set-about" data-sty="margin-top:16px" aria-labelledby="h-about"><div class="h2row">${ic("info")}<h2 id="h-about">${tx("Acerca de", "About")}</h2></div>
+    ${row(`ZAP Lab v${esc(APP_VERSION)}`, tx("Autor, el resto de laboratorios y herramientas, privacidad, licencias y aviso.", "Author, the other labs and tools, privacy, licences and notice."), `<a class="btn" href="#/acerca">${ic("info", "sm")}${tx("Ver «Acerca de»", "See “About”")}</a>`)}
   </section>`;
 }
 
@@ -694,7 +694,8 @@ function navHtml() {
   return `${PAGES.slice(0, 4).map(p => `<a href="${p.hash}" ${here(p.id)}>${ic(p.icon)}<span class="nl">${p.label()}</span></a>`).join("")}
     <p class="nav-h">${tx("Sesiones", "Sessions")}</p>
     ${SESSIONS.map(x => { const s = sStat(x); return `<a href="#/s/${x.id}" class="${s.st === "done" ? "done" : ""}" ${r.name === "session" && r.id === x.id ? 'aria-current="page"' : ""}><span class="sn" aria-hidden="true">${s.st === "done" ? ic("check", "xs") : pad2(SESSIONS.indexOf(x) + 1)}</span><span class="nl">${esc(T(x.title))}</span><span class="cnt num ${s.st === "done" ? "full" : ""}"><span aria-hidden="true">${s.d}/${s.n}</span><span class="sr">, ${s.d} ${tx("de", "of")} ${s.n} ${tx("pasos", "steps")}</span></span></a>`; }).join("")}
-    <p class="nav-h">App</p><a href="#/ajustes" ${here("settings")}>${ic("settings")}<span class="nl">${tx("Ajustes", "Settings")}</span></a>`;
+    <p class="nav-h">App</p><a href="#/ajustes" ${here("settings")}>${ic("settings")}<span class="nl">${tx("Ajustes", "Settings")}</span></a>
+    <a href="#/acerca" ${here("about")}>${ic("info")}<span class="nl">${tx("Acerca de", "About")}</span></a>`;
 }
 function crumbs() {
   const r = route(), home = `<a href="#/">ZAP Lab</a>`, sep = ic("chevron-right", "xs");
@@ -721,6 +722,7 @@ function shellHtml() {
           <div class="lang" role="group" aria-label="${tx("Idioma", "Language")}"><button type="button" data-act="lang" data-v="es" aria-pressed="${LANG === "es"}" lang="es" aria-label="ES · Español">ES</button><button type="button" data-act="lang" data-v="en" aria-pressed="${LANG === "en"}" lang="en" aria-label="EN · English">EN</button></div>
           ${themeBtnHtml()}
           <a class="iconbtn opt" href="#/ajustes" aria-label="${tx("Ajustes", "Settings")}" title="${tx("Ajustes", "Settings")}">${ic("settings")}</a>
+          <a class="iconbtn" href="#/acerca" data-about-btn aria-label="${tx("Acerca de", "About")}" title="${tx("Acerca de", "About")}">${ic("info")}</a>
         </div></div></header>
       <main id="main" tabindex="-1"></main>
     </div>
@@ -731,14 +733,15 @@ function shellHtml() {
 function refreshShell() {
   const r = route();
   $("#nav").innerHTML = navHtml(); $("#crumbs").innerHTML = crumbs();
-  $("#tabbar").innerHTML = PAGES.map(p => `<a href="${p.hash}" ${r.name === p.id || (p.id === "sessions" && r.name === "session") ? 'aria-current="page"' : ""}>${ic(p.icon)}<span>${p.label()}</span></a>`).join("");
+  const ab = $("[data-about-btn]"); if (r.name === "about") ab.setAttribute("aria-current", "page"); else ab.removeAttribute("aria-current");
+  $("#tabbar").innerHTML = PAGES.filter(p => p.tab !== false).map(p => `<a href="${p.hash}" ${r.name === p.id || (p.id === "sessions" && r.name === "session") ? 'aria-current="page"' : ""}>${ic(p.icon)}<span>${p.label()}</span></a>`).join("");
   setSave();
 }
 function render({ keepScroll = false } = {}) {
   const r = route(), main = $("#main"), opts = NAV_OPTS, y = scrollY;
-  main.innerHTML = r.name === "session" ? viewSession(r.id) : r.name === "sessions" ? viewSessions() : r.name === "res" ? viewRes() : r.name === "wstg" ? viewWstg() : r.name === "settings" ? viewSettings() : viewHome();
+  main.innerHTML = r.name === "session" ? viewSession(r.id) : r.name === "sessions" ? viewSessions() : r.name === "res" ? viewRes() : r.name === "wstg" ? viewWstg() : r.name === "settings" ? viewSettings() : r.name === "about" ? viewAbout() : viewHome();
   applySty(main);
-  document.title = (r.name === "home" ? "" : ($("h1", main)?.textContent || "") + " · ") + "ZAP Lab";
+  document.title = (r.name === "home" ? "" : (r.name === "about" ? tx("Acerca de", "About") : $("h1", main)?.textContent || "") + " · ") + "ZAP Lab";
   refreshShell(); ltMount(main); calMount(main);
   if (!REDUCED.matches && !keepScroll) { main.classList.remove("enter"); void main.offsetWidth; main.classList.add("enter"); }
   if (keepScroll) scrollTo(0, y);

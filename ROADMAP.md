@@ -25,13 +25,14 @@ Una versión solo se da por terminada cuando cumple todo esto:
 |---|---|
 | ✅ 1.0.0 | 12 sesiones, 68 pasos, 101 recursos, 16 pruebas WSTG v4.2, plan de estudio, buscador, exportar e importar. |
 | ✅ 1.1.0 | Laboratorio Docker aislado con ZAP sin interfaz; pruebas e2e y de accesibilidad de verdad; correcciones de móvil y contraste; README nuevo. |
+| ✅ 1.2.0 | «Acerca de» como en el resto del ecosistema: autor, 18 proyectos con «Estás aquí», privacidad, licencias y aviso. |
 
 ## Siguientes versiones
 
 | Versión | Qué traerá |
 |---|---|
-| ⏭️ 1.2.0 | Plan del Automation Framework autenticado contra DVWA (sesión 07), con el *login* por navegador y verificación por texto. |
-| ⏭️ 1.3.0 | Retos con *flag* sobre el laboratorio local (Juice Shop expone su propio marcador de retos): la sesión se marca al resolverlos. |
+| ⏭️ 1.3.0 | Plan del Automation Framework autenticado contra DVWA (sesión 07), con el *login* por navegador y verificación por texto. |
+| ⏭️ 1.4.0 | Retos con *flag* sobre el laboratorio local (Juice Shop expone su propio marcador de retos): la sesión se marca al resolverlos. |
 
 ## Integraciones propuestas
 

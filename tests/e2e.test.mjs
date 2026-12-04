@@ -13,6 +13,7 @@ const data = readFileSync(join(ROOT, 'src/data.js'), 'utf8');
 const { SESSIONS, RES, WSTG_T } = new Function(data + '\nreturn { SESSIONS, RES, WSTG_T };')();
 const TMP = mkdtempSync(join(tmpdir(), 'zaplab-e2e-'));
 const file = (name, body) => { const p = join(TMP, name); writeFileSync(p, body); return p; };
+const PKG = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
 const state = page => page.evaluate(() => JSON.parse(localStorage.getItem('zaplab:v1') || 'null'));
 
 let browser;
@@ -29,7 +30,7 @@ test('arranca en el Resumen, con título, sin errores y sin una sola petición d
   await ctx.close();
 });
 
-test('las seis vistas y las 12 sesiones se abren con su título y sin errores', async () => {
+test('las siete vistas y las 12 sesiones se abren con su título y sin errores', async () => {
   const { ctx, page, errors } = await open(browser);
   for (const [hash, name] of VIEWS) {
     await go(page, hash);
@@ -270,6 +271,69 @@ test('móvil a 390 px: barra de pestañas y ninguna vista se desborda', async ()
   for (const h of hashes) { await go(page, h); for (const o of await overflow(page)) bad.push(`${h}: ${o}`); }
   assert.deepEqual(bad, []);
   assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('«Acerca de»: autor, los 18 proyectos con «Estás aquí» en ZAP Lab, enlaces seguros, versión y todos sus accesos', async () => {
+  const { ctx, page, errors, requests } = await open(browser);
+  // Acceso 1: el icono «i» de la barra superior, que queda marcado como página actual.
+  await page.locator('[data-about-btn]').click();
+  await page.waitForFunction(() => location.hash === '#/acerca' && document.querySelector('#main .about'));
+  assert.equal(await page.locator('[data-about-btn]').getAttribute('aria-current'), 'page');
+  assert.equal(await page.locator('#nav a[href="#/acerca"]').getAttribute('aria-current'), 'page', 'la barra lateral lo marca');
+  assert.equal(await page.title(), 'Acerca de · ZAP Lab');
+  assert.equal(await page.locator('#main h1 .ver').innerText(), `v${PKG.version}`, 'la versión sale de package.json');
+  assert.match(await page.locator('.about-foot').innerText(), new RegExp(`v${PKG.version.replace(/\./g, '\\.')}`));
+  // Autor y sus enlaces
+  assert.equal(await page.locator('#au-t').innerText(), 'Yoandy Ramírez Delgado');
+  assert.deepEqual(await page.locator('.au-links a').allInnerTexts().then(t => t.map(x => x.replace(/\s*\(se abre.*$/s, '').trim())), ['LinkedIn', 'GitHub', 'Portafolio', 'Hack The Box', 'Correo']);
+  // Ecosistema: 4 + 6 + 8 tarjetas, una sola «Estás aquí» y es ZAP Lab (sin «Abrir», porque ya estás en ella)
+  assert.deepEqual(await page.locator('.eco-grid').evaluateAll(g => g.map(x => x.children.length)), [4, 6, 8]);
+  assert.equal(await page.locator('.eco[aria-current="page"]').count(), 1);
+  const here = page.locator('.eco.here');
+  assert.equal(await here.getAttribute('data-eco'), 'zaplab');
+  assert.match(await here.innerText(), /Estás aquí/);
+  assert.equal(await here.locator('a', { hasText: 'Abrir' }).count(), 0);
+  for (const name of ['WSTG Auditor', 'curl-lab', 'Dark Spear', 'Megalodon', 'Blue-Jr', 'RiskManager-Jr', 'WhiteFox', 'Atlas GRC', 'Astrolabio', 'ARGOS', 'Rosetta', 'ENS Compliance Studio', 'KAIROS', 'CTEM-Nexus', 'ENS AD Auditor', 'MCP-Shield', 'Norvik'])
+    assert.equal(await page.locator('.eco h3', { hasText: new RegExp(`^${name}$`) }).count(), 1, name);
+  // Todo enlace externo: https, otra pestaña, sin opener ni referer y con aviso para lectores de pantalla
+  const links = await page.locator('#main a[href^="http"]').evaluateAll(a => a.map(x => ({ href: x.href, target: x.target, rel: x.rel, sr: [...x.querySelectorAll('.sr')].map(s => s.textContent).join('') })));
+  assert.ok(links.length >= 30, `enlaces externos: ${links.length}`);
+  // zap-lab y wstg-auditor son privados: ningún enlace a ellos (darían 404 a cualquier visitante)
+  assert.deepEqual(links.filter(l => /github\.com\/heindall92\/(zap-lab|wstg-auditor)\b/i.test(l.href)).map(l => l.href), []);
+  assert.equal(await page.locator('.eco[data-eco="darkspear"] a', { hasText: 'Código' }).count(), 1, 'Dark Spear sí enseña su código');
+  for (const l of links) {
+    assert.match(l.href, /^https:\/\//, l.href);
+    assert.equal(l.target, '_blank', l.href);
+    assert.deepEqual(l.rel.split(' ').sort(), ['noopener', 'noreferrer'], l.href);
+    assert.match(l.sr, /se abre en otra pestaña/, l.href);
+  }
+  assert.equal(await page.locator('#main a[href^="mailto:"]').count(), 2, 'correo del autor y «Escribir al autor»');
+  // Acceso 2: desde Ajustes. Acceso 3: el buscador.
+  await go(page, '#/ajustes');
+  await page.locator('#main a[href="#/acerca"]').click();
+  await page.waitForFunction(() => location.hash === '#/acerca');
+  await go(page, '#/');
+  await page.keyboard.press('Control+k'); await page.fill('#pq', 'Acerca');
+  await page.waitForFunction(() => /Acerca de/.test(document.querySelector('#plist')?.textContent || ''));
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => location.hash === '#/acerca');
+  await page.waitForSelector('.scard', { state: 'detached', timeout: 3000 });
+  // «Buscar» de la tarjeta de ayuda abre el buscador
+  await page.locator('.about-help [data-act="search"]').click();
+  await page.waitForSelector('#pq');
+  await page.keyboard.press('Escape'); await page.waitForSelector('.scard', { state: 'detached', timeout: 3000 });
+  // En inglés
+  await page.locator('.lang [data-v="en"]').click();
+  await page.waitForFunction(() => document.documentElement.lang === 'en');
+  assert.match(await page.locator('.eco.here').innerText(), /You are here/);
+  assert.equal(await page.locator('#eco-l').innerText(), 'Labs');
+  // Acceso 4: en el móvil el icono «i» sigue a la vista (la barra de pestañas no cambia)
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.ok(await page.locator('[data-about-btn]').isVisible(), 'icono «i» visible a 390 px');
+  assert.equal(await page.locator('#tabbar a').count(), 5);
+  assert.deepEqual(await overflow(page), []);
+  assert.deepEqual(errors, []); assert.deepEqual(requests, [], 'ningún enlace se pide solo');
   await ctx.close();
 });
 
