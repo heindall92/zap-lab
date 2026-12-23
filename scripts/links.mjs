@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const { RES, WSTG_T } = new Function(readFileSync(join(ROOT, 'src/data.js'), 'utf8') + '\nreturn { RES, WSTG_T };')();
+const { RES, WSTG_T } = new Function(['data', 'triage'].map(n => readFileSync(join(ROOT, `src/${n}.js`), 'utf8')).join('\n') + '\nreturn { RES, WSTG_T: { ...WSTG_T, ...WSTG_X } };')();
 const ECO_ALL = new Function(readFileSync(join(ROOT, 'src/about.js'), 'utf8') + '\nreturn ECO_ALL;')();
 const urls = [...new Set([...Object.values(RES).map(r => r.u), ...Object.values(WSTG_T).map(w => w.u), ...ECO_ALL.flatMap(x => [x.app, x.repo]).filter(Boolean)])];
 const UA = { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140 Safari/537.36' };

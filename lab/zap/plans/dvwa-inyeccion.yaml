@@ -1,0 +1,113 @@
+# ZAP Lab · sesión 06 · plan del Automation Framework con una política de solo inyección contra DVWA.
+# ATACA: lanza XSS reflejado e inyección SQL, con sesión iniciada, solo contra dos ejercicios de DVWA.
+# Se lanza con: ./lab/lab.sh scan dvwa-inyeccion   → informes en lab/reports/
+env:
+  contexts:
+    - name: dvwa
+      urls: ["http://dvwa"]           # puerto 80: sin «:80», o ZAP no lo reconoce como dentro del contexto
+      includePaths: ["http://dvwa/.*"]
+      excludePaths:                   # lo que cierra la sesión o cambia el laboratorio queda fuera
+        - "http://dvwa/logout\\.php.*"
+        - "http://dvwa/setup\\.php.*"
+        - "http://dvwa/security\\.php.*"
+        - "http://dvwa/vulnerabilities/csrf/.*"   # cambia la contraseña de admin por GET
+      authentication:
+        method: browser
+        parameters:
+          loginPageUrl: "http://dvwa/login.php"
+          loginPageWait: 3            # segundos
+          browserId: firefox-headless
+        verification:                 # ¿sigo dentro? Se pregunta a index.php y se busca un texto
+          method: poll
+          loggedInRegex: "\\Qlogout.php\\E"
+          loggedOutRegex: "\\Qlogin.php\\E"
+          pollFrequency: 30
+          pollUnits: requests
+          pollUrl: "http://dvwa/index.php"
+      sessionManagement:
+        method: cookie
+      users:
+        - name: admin
+          credentials:
+            username: "admin"         # credenciales públicas de DVWA, solo válidas en el laboratorio
+            password: "password"
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+      scanOnlyInScope: true
+
+  - type: spider
+    parameters:
+      context: dvwa
+      user: admin
+      maxDuration: 3                  # minutos
+    tests:                            # con sesión salen unas 280 URL; si el login falla, unas 11
+      - name: "Hay sesión: el spider llega detrás del login"
+        type: stats
+        statistic: automation.spider.urls.added
+        operator: ">="
+        value: 100
+        onFail: error
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+
+  - type: activeScan
+    name: "activo-sqli"
+    parameters:
+      context: dvwa
+      user: admin
+      url: "http://dvwa/vulnerabilities/sqli/?id=1&Submit=Submit"   # con sus parámetros: sin ellos no hay nada que inyectar y el plan acaba en verde sin atacar
+      maxScanDurationInMins: 3        # tope duro
+      threadPerHost: 4
+    policyDefinition:                 # la política va dentro del trabajo: nada que quede guardado entre escaneos
+      defaultStrength: medium
+      defaultThreshold: "off"         # todo apagado…
+      rules:                          # …menos la regla que se nombra
+        - { id: 40018, name: "Inyección SQL", strength: medium, threshold: medium }
+    tests:
+      - name: "Encuentra inyección SQL en id"
+        type: alert
+        action: passIfPresent
+        scanRuleId: 40018
+        onFail: error
+
+  - type: activeScan
+    name: "activo-xss_r"
+    parameters:
+      context: dvwa
+      user: admin
+      url: "http://dvwa/vulnerabilities/xss_r/?name=ZAP"
+      maxScanDurationInMins: 3        # tope duro
+      threadPerHost: 4
+    policyDefinition:
+      defaultStrength: medium
+      defaultThreshold: "off"
+      rules:
+        - { id: 40012, name: "XSS reflejado", strength: medium, threshold: medium }
+    tests:
+      - name: "Encuentra XSS reflejado en name"
+        type: alert
+        action: passIfPresent
+        scanRuleId: 40012
+        onFail: error
+
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk/reports
+      reportFile: dvwa-inyeccion.html
+      reportTitle: "ZAP Lab · DVWA · solo inyección (activo)"
+
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk/reports
+      reportFile: dvwa-inyeccion.json

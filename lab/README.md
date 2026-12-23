@@ -1,6 +1,6 @@
 # Laboratorio local de ZAP Lab
 
-Los tres laboratorios de las prácticas (OWASP Juice Shop, DVWA y WebGoat con WebWolf) y un ZAP sin interfaz para la sesión 11, con un solo comando, aislados y reproducibles.
+Los tres laboratorios de las prácticas (OWASP Juice Shop, DVWA y WebGoat con WebWolf) y un ZAP sin interfaz para las sesiones 06, 07 y 11, con un solo comando, aislados y reproducibles.
 
 > [!WARNING]
 > Son aplicaciones **vulnerables a propósito**. Este laboratorio las encierra para que solo tú puedas atacarlas. No cambies `LAB_BIND` a una IP de tu red salvo dentro de una VM aislada.
@@ -17,6 +17,7 @@ Requisitos: Docker Engine o Docker Desktop con Compose v2, y `curl`. En Windows,
 
 ./lab/lab.sh status          # qué está levantado y dónde
 ./lab/lab.sh down            # parar, conservando datos
+./lab/lab.sh cookies         # entra en DVWA y guarda la sesión en ./cookies.txt (curl -b)
 ./lab/lab.sh reset           # parar y borrar datos (DVWA, usuarios de WebGoat, config de ZAP)
 ```
 
@@ -37,15 +38,27 @@ Firefox y Chrome no mandan `localhost` al proxy. Tres salidas, de más a menos c
 2. En el perfil de laboratorios de Firefox, `about:config` → `network.proxy.allow_hijacking_localhost = true`.
 3. Dale nombre al laboratorio: añade `127.0.0.1 juice.lab dvwa.lab` a tu fichero `hosts` y entra por `http://juice.lab:3000` o `http://dvwa.lab:4280`. Los navegadores solo se saltan el proxy para `localhost` y las IP de loopback escritas tal cual, no para un nombre.
 
-## Escaneo sin interfaz (sesión 11)
+## Escaneo sin interfaz (sesiones 06, 07 y 11)
 
 ```bash
 ./lab/lab.sh up juice
 ./lab/lab.sh scan baseline   # spider + AJAX spider + pasivo. No ataca. ~2 min
 ./lab/lab.sh scan full       # añade escaneo ACTIVO, con tope de 20 min
+
+./lab/lab.sh up dvwa
+./lab/lab.sh scan dvwa             # entra como admin y recorre DVWA con sesión. Pasivo, no ataca
+./lab/lab.sh scan dvwa-inyeccion   # ATACA dos páginas, solo con las reglas de SQLi y XSS reflejado
 ```
 
-Los informes salen en `lab/reports/juice-<plan>.html` y `.json`, con un resumen por riesgo en la terminal. Los planes son YAML del [Automation Framework](https://www.zaproxy.org/docs/automate/automation-framework/) en `lab/zap/plans/`: cópialos, cámbialos y vuelve a lanzarlos; es el ejercicio de la sesión.
+Los dos planes de DVWA llevan **controles que fallan a propósito**, porque un escaneo en verde puede no haber hecho nada:
+
+| Plan | Falla (código 1) si… | Por qué |
+|---|---|---|
+| `dvwa-auth` | el spider encuentra menos de 100 URL | Sin sesión solo se ven 11; con ella, unas 278. Pocas URL significan que no entró |
+| `dvwa-inyeccion` | no aparecen la SQLi (40018) y el XSS (40012) | Están ahí. Si no salen, el escaneo no atacó: pasa si la URL no lleva parámetros |
+
+
+Los informes salen en `lab/reports/<plan>.html` y `.json`, con un resumen por riesgo en la terminal. Los planes son YAML del [Automation Framework](https://www.zaproxy.org/docs/automate/automation-framework/) en `lab/zap/plans/`: cópialos, cámbialos y vuelve a lanzarlos; es el ejercicio de la sesión. El **Taller** de la aplicación revisa un plan antes de lanzarlo y abre el `.json` para hacer el triaje.
 
 ## Cómo está aislado
 
@@ -60,6 +73,7 @@ flowchart LR
     G --> D[DVWA] --> DB[(MariaDB)]
     G --> W[WebGoat + WebWolf]
     Z[ZAP sin interfaz<br/>sin puertos publicados] --> J
+    Z --> D
   end
   apps -.-x I((Internet / tu LAN))
 ```

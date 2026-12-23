@@ -30,6 +30,13 @@ for (const theme of ['dark', 'light']) for (const width of [1440, 390]) {
     await page.addScriptTag({ content: AXE });
     const bad = [];
     for (const [hash, name] of [...VIEWS, ['#/s/s02', 'Sesión a medias'], ['#/s/s06', 'Sesión con aviso']]) { await go(page, hash); bad.push(...await axe(page, name)); }
+    // Estados de la práctica: ejercicio corregido con pista y solución, informe con una alerta abierta, plan con errores y perfil.
+    await go(page, '#/e/s06-4'); await page.fill('#dr-in', 'curl x'); await page.keyboard.press('Enter'); await page.locator('[data-act="drill-hint"]').click(); await page.locator('[data-act="drill-sol"]').click(); bad.push(...await axe(page, 'Ejercicio fallado'));
+    await go(page, '#/e/s10-1'); await page.locator('.optn').nth(1).click(); await page.locator('#drill .btn.primary').click(); bad.push(...await axe(page, 'Ejercicio resuelto'));
+    await go(page, '#/taller'); await page.locator('[data-act="tri-demo"]').click(); await page.locator('.al[open] [data-act="verdict"]').first().click(); bad.push(...await axe(page, 'Informe abierto'));
+    await go(page, '#/taller/plan'); await page.fill('#plan-in', 'jobs:\n  - type: spidr'); await page.waitForSelector('#plan-out .verdict.ko'); bad.push(...await axe(page, 'Plan con errores'));
+    await go(page, '#/mas'); await page.locator('#main [data-act="profile"]').click(); await page.waitForSelector('#pf'); bad.push(...await axe(page, 'Perfil'));
+    await page.keyboard.press('Escape'); await page.waitForSelector('#pf', { state: 'detached' });
     await page.keyboard.press('Control+k'); await page.waitForSelector('#pq'); await page.fill('#pq', 'zap');
     bad.push(...await axe(page, 'Buscador'));
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForSelector('.scard', { state: 'detached' });
@@ -46,7 +53,7 @@ test('axe sin violaciones de contraste con los siete acentos, en claro y en oscu
     const { ctx, page } = await open(browser, { theme, bypassCSP: true, settings: { theme, accent }, state: STATE });
     assert.equal(await page.evaluate(() => document.documentElement.dataset.accent), accent);
     await page.addScriptTag({ content: AXE });
-    for (const hash of ['#/', '#/s/s02', '#/ajustes', '#/acerca']) { await go(page, hash); bad.push(...await axe(page, `${theme}/${accent}${hash}`)); }
+    for (const hash of ['#/', '#/s/s02', '#/entreno', '#/e/s03-1', '#/ajustes', '#/acerca']) { await go(page, hash); bad.push(...await axe(page, `${theme}/${accent}${hash}`)); }
     await ctx.close();
   }
   assert.deepEqual(bad, []);

@@ -2,6 +2,25 @@
 
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versionado semántico](https://semver.org/lang/es/).
 
+## [1.3.0] - 2026-12-23
+
+### Añadido
+- **Entreno** (`#/entreno`, `src/drills.js`): 48 ejercicios, cuatro por sesión, de comandos, expresiones regulares, YAML, planes que arreglar, peticiones interceptadas, respuestas cortas y criterio. El corrector parte el comando como la terminal y lee las opciones de curl, así que admite las formas equivalentes. La solución se enseña sin poder copiarse y deja el ejercicio «por repasar» hasta resolverlo sin ella. Cada sesión enlaza los suyos y el Resumen propone el siguiente.
+- **Taller** (`#/taller`, `src/triage.js`): abre un informe «Traditional JSON» de ZAP, agrupa las alertas por riesgo y, para cada una, da la prueba de la WSTG v4.2, cómo comprobarla, cuándo es ruido y un `curl` listo. Veredictos y notas se guardan, y los hallazgos salen en Markdown con lo no revisado marcado como pendiente. Trae un informe de ejemplo recortado de un escaneo real de DVWA (`scripts/ejemplo.mjs`).
+- **Revisor de planes** (`#/taller/plan`, `src/plan.js`): lector de YAML propio y comprobación de trabajos, parámetros, contextos, usuarios y orden, con número de línea. El catálogo sale de `zap.sh -autogenmax` 2.17.1. El plan no se guarda, porque puede llevar contraseñas.
+- **Planes con sesión contra DVWA**: `dvwa-auth` (login por navegador, spider como admin; falla con menos de 100 URL) y `dvwa-inyeccion` (activo, solo reglas 40018 y 40012; falla si no las encuentra). `lab.sh scan dvwa`, `lab.sh scan dvwa-inyeccion` y `lab.sh cookies`. La CI los lanza contra la imagen oficial.
+- **Perfil** con nombre y objetivo: se pide en la primera visita (se puede saltar), se edita desde la barra lateral, Ajustes, Más y el buscador, y firma los hallazgos. Sustituye al nombre fijo del autor en la barra lateral.
+- Pestaña **Más** en el móvil: perfil, Recursos, Mapa WSTG, Ajustes y Acerca de.
+- 13 pruebas de lógica (`tests/practice.test.mjs`), 9 recorridos de navegador y 68 pantallas más con axe.
+
+### Cambiado
+- La teoría de las sesiones 06, 07 y 10 explica por qué un escaneo en verde puede no haber atacado nada.
+- La copia JSON incluye ejercicios, perfil e informe, y admite hasta 6 MB. Las copias anteriores se importan igual.
+- `lab.sh scan` comprueba que la aplicación está levantada y borra el informe anterior antes de escanear.
+
+### Corregido
+- Pruebas de navegador: leer `localStorage` desde `addInitScript` hacía que Chrome perdiera datos al recargar (6 de 40 veces). El estado se siembra ahora con la página abierta.
+
 ## [1.2.1] - 2026-12-04
 
 ### Cambiado

@@ -30,12 +30,12 @@ test('arranca en el Resumen, con título, sin errores y sin una sola petición d
   await ctx.close();
 });
 
-test('las siete vistas y las 12 sesiones se abren con su título y sin errores', async () => {
+test('todas las vistas y las 12 sesiones se abren con su título y sin errores', async () => {
   const { ctx, page, errors } = await open(browser);
   for (const [hash, name] of VIEWS) {
     await go(page, hash);
     assert.ok((await page.locator('#main h1').innerText()).trim(), `${name} sin h1`);
-    assert.ok(await page.locator('#nav [aria-current="page"]').count(), `${name}: la barra lateral marca la vista`);
+    if (hash !== '#/mas') assert.ok(await page.locator('#nav [aria-current="page"]').count(), `${name}: la barra lateral marca la vista`);
   }
   for (const x of SESSIONS) {
     await go(page, `#/s/${x.id}`);
@@ -121,7 +121,7 @@ test('importar una copia válida pide confirmación y sustituye el progreso', as
   const steps = SESSIONS[8].steps.map((_, i) => i < 3);
   await importFile(page, file('ok.json', JSON.stringify({ app: 'zap-lab', version: '1.0.0', state: { v: 1, steps: { s09: steps }, notes: { s09: 'fuzz' }, plan: { '2026-12-24': ['s09', 'nope'] }, log: [] } })));
   await page.waitForSelector('#cOk');
-  assert.match(await page.locator('.modal').innerText(), /3 pasos marcados y 1 notas/);
+  assert.match(await page.locator('.modal').innerText(), /3 pasos marcados, 1 notas, 0 ejercicios resueltos y ningún informe/);
   await page.locator('#cOk').click();
   await page.waitForFunction(() => /Progreso importado/.test(document.querySelector('#toasts')?.textContent || ''));
   const st = await state(page);
@@ -138,7 +138,7 @@ test('importar rechaza ficheros hostiles o ajenos y no toca el progreso', async 
     ['nota.txt', 'hola', /no es un \.json de ZAP Lab/],
     ['roto.json', '{"app": "zap-lab", ', /no se puede leer/],
     ['otra.json', JSON.stringify({ app: 'otra-app', state: {} }), /no es una copia de ZAP Lab/],
-    ['grande.json', '{"app":"zap-lab","state":{},"x":"' + 'a'.repeat(2 * 1024 * 1024) + '"}', /pasa de 2 MB/],
+    ['grande.json', '{"app":"zap-lab","state":{},"x":"' + 'a'.repeat(6 * 1024 * 1024) + '"}', /pasa de 6 MB/],
   ];
   for (const [name, body, msg] of cases) {
     await importFile(page, file(name, body));
@@ -368,4 +368,114 @@ test('el progreso se sincroniza entre pestañas', async () => {
   await page.locator('.tchk').nth(0).check();
   await p2.waitForFunction(() => document.querySelector('.tchk')?.checked === true);
   await ctx.close();
+});
+
+/* ---------- 1.3.0: perfil, Entreno y Taller ---------- */
+test('primera visita: pide el perfil una sola vez, se puede saltar y se edita después', async () => {
+  const { ctx, page, errors } = await open(browser, { perfil: null });
+  await page.waitForSelector('#pf'); assert.match(await page.locator('.modal h2').innerText(), /bienvenida/);
+  await page.keyboard.press('Escape'); await page.waitForSelector('#pf', { state: 'detached' });
+  await page.reload(); await page.waitForSelector('#main h1'); await page.waitForTimeout(200);
+  assert.equal(await page.locator('#pf').count(), 0, 'quien lo salta no lo vuelve a ver');
+  await page.locator('.side [data-act="profile"]').click(); await page.fill('#pf-n', '<img src=x onerror=alert(1)> Zoé'); await page.locator('.optn').nth(2).click(); await page.keyboard.press('Enter');
+  await page.waitForSelector('#pf', { state: 'detached' });
+  assert.equal(await page.locator('.side .me b').innerText(), '<img src=x onerror=alert(1)> Zoé', 'el nombre se pinta como texto'); assert.match(await page.locator('.side .me').innerText(), /CTF/);
+  assert.deepEqual(errors, []); await ctx.close();
+  const viejo = await open(browser, { perfil: null, settings: { profile: undefined }, state: { v: 1, steps: { s01: [true] }, notes: {}, plan: {}, log: [], updated: 5 } });
+  await viejo.page.waitForTimeout(200); assert.equal(await viejo.page.locator('#pf').count(), 0, 'a quien ya tiene progreso no se le interrumpe'); await viejo.ctx.close();
+});
+
+test('Entreno: falla, explica, acierta y pasa al siguiente; el progreso sobrevive a recargar', async () => {
+  const { ctx, page, errors } = await open(browser);
+  await go(page, '#/entreno'); assert.equal(await page.locator('.dgroup .drow').count(), 48);
+  await go(page, '#/e/s02-1'); await page.fill('#dr-in', 'curl http://localhost:3000/'); await page.keyboard.press('Enter');
+  assert.match(await page.locator('#dr-res').innerText(), /Todavía no[\s\S]*no pasa por ZAP/);
+  await page.fill('#dr-in', 'curl -x localhost:8080 http://localhost:3000/'); await page.locator('#drill .btn.primary').click();
+  assert.match(await page.locator('#dr-res').innerText(), /Correcto/); assert.match(await page.locator('[data-dst]').innerText(), /Hecho/);
+  assert.deepEqual((await state(page)).drills['s02-1'], { ok: true, seen: false, n: 2 });
+  await page.reload(); await page.waitForSelector('#drill'); assert.match(await page.locator('[data-dst]').innerText(), /Hecho/);
+  await go(page, '#/entreno'); await page.locator('[data-act="drill-filter"][data-v="done"]').click(); assert.equal(await page.locator('.dgroup .drow').count(), 1);
+  await go(page, '#/s/s02'); assert.equal(await page.locator('.dlist .drow').count(), 4, 'la sesión enlaza sus cuatro ejercicios');
+  assert.deepEqual(errors, []); await ctx.close();
+});
+
+test('Entreno: mirar la solución lo deja por repasar hasta resolverlo sin ella, y no se puede copiar', async () => {
+  const { ctx, page } = await open(browser);
+  await go(page, '#/e/s08-3'); await page.locator('[data-act="drill-sol"]').click(); await page.fill('#dr-in', 'admin:password'); await page.keyboard.press('Enter');
+  assert.match(await page.locator('#dr-res').innerText(), /con la solución delante/); assert.match(await page.locator('[data-dst]').innerText(), /Por repasar/);
+  assert.equal(await page.locator('.nocopy').evaluate(e => getComputedStyle(e).userSelect), 'none');
+  await go(page, '#/entreno'); await go(page, '#/e/s08-3'); assert.equal(await page.locator('.sol').count(), 0);
+  await page.fill('#dr-in', 'admin:password'); await page.keyboard.press('Enter'); assert.match(await page.locator('[data-dst]').innerText(), /Hecho/);
+  await ctx.close();
+});
+
+test('Entreno: tabla de URLs en vivo, opciones, y YAML con Ctrl+Enter y sangría automática', async () => {
+  const { ctx, page, errors } = await open(browser);
+  await go(page, '#/e/s03-1'); await page.fill('#dr-in', 'http://localhost:3000.*'); assert.equal(await page.locator('.urls li.ko').count(), 1);
+  await page.fill('#dr-in', 'http://localhost:3000(/.*)?'); assert.equal(await page.locator('.urls li.ok').count(), 7);
+  await go(page, '#/e/s10-1'); await page.locator('.optn').nth(0).click(); await page.locator('#drill .btn.primary').click(); assert.match(await page.locator('#dr-res').innerText(), /fichero de ayuda/);
+  await go(page, '#/e/s04-3'); await page.locator('#dr-in').click(); await page.keyboard.type('- type: spider\n  parameters:\n'); await page.keyboard.type('  context: juice-shop\nmaxDuration: 2');
+  assert.equal(await page.locator('#dr-in').inputValue(), '- type: spider\n  parameters:\n    context: juice-shop\n    maxDuration: 2'); await page.keyboard.press('Control+Enter');
+  assert.match(await page.locator('#dr-res').innerText(), /Correcto/); assert.deepEqual(errors, []); await ctx.close();
+});
+
+async function dropFile(page, path) { const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.dz').click()]); await fc.setFiles(path); }
+
+test('Taller: abre un informe real, se tría, se guarda y sale en Markdown con tu nombre', async () => {
+  const { ctx, page, errors, requests } = await open(browser);
+  await go(page, '#/taller'); await dropFile(page, join(ROOT, 'src/ejemplo/dvwa-inyeccion.json')); await page.waitForSelector('.al');
+  assert.equal(await page.locator('.al').count(), 26); assert.match(await page.locator('.tri-h h2').innerText(), /dvwa-inyeccion\.json/);
+  await page.locator('.al[open] [data-act="verdict"][data-v="ok"]').click(); await page.locator('.al[open] textarea').fill('La etiqueta vuelve sin escapar.');
+  await page.locator('.al').nth(1).locator('summary').first().click(); await page.locator('.al').nth(1).locator('[data-act="verdict"][data-v="fp"]').click();
+  assert.match(await page.locator('#tri-sum').innerText(), /2 de 26/); await page.waitForTimeout(400);
+  await page.reload(); await page.waitForSelector('.al'); assert.match(await page.locator('#tri-sum').innerText(), /2 de 26/, 'se guarda');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-act="tri-md"]').click()]);
+  assert.match(dl.suggestedFilename(), /^hallazgos-zap-[\d-]+\.md$/); const md = readFileSync(await dl.path(), 'utf8');
+  assert.match(md, /Autor \| Ana Prueba/); assert.match(md, /> La etiqueta vuelve sin escapar\./); assert.match(md, /Quedan 24 alertas sin revisar/);
+  await page.locator('[data-act="tri-del"]').click(); await page.locator('#cOk').click(); await page.waitForSelector('.dz');
+  assert.equal(await page.evaluate(() => localStorage.getItem('zaplab:triage')), null); assert.deepEqual(errors, []); assert.deepEqual(requests, []); await ctx.close();
+});
+
+test('Taller: un informe hostil no ejecuta nada y uno ajeno se rechaza con su motivo', async () => {
+  const { ctx, page, errors } = await open(browser);
+  await go(page, '#/taller');
+  for (const [name, body, re] of [['a.html', '<html>', 'informe en JSON'], ['b.json', '{', 'no se puede leer'], ['c.json', '{"site":3}', 'no es un informe'], ['d.json', '{"@programName":"ZAP","site":[{"alerts":[]}]}', 'ninguna alerta']]) {
+    await dropFile(page, file(name, body)); await page.waitForFunction(r => new RegExp(r).test(document.querySelector('.dz-msg.bad')?.textContent || ''), re);
+  }
+  const x = '<img src=x onerror="window.pwn=1">"\'></script><script>window.pwn=1</script>';
+  await dropFile(page, file('x.json', JSON.stringify({ '@programName': 'ZAP', '@version': x, '@generated': x, site: [{ '@name': x, alerts: [{ pluginid: '1', alert: x, riskcode: '3', confidence: '2', desc: x, solution: x, cweid: x, instances: [{ uri: 'javascript:alert(1)//' + x, method: x, param: x, attack: x, evidence: x }] }] }] })));
+  await page.waitForSelector('.al[open] .al-b'); await page.waitForTimeout(150);
+  assert.equal(await page.evaluate(() => window.pwn), undefined); assert.equal(await page.locator('#shop img, #shop script').count(), 0);
+  assert.equal(await page.locator('#shop a[href^="javascript"]').count(), 0); assert.deepEqual(errors, []); await ctx.close();
+});
+
+test('Taller: el revisor de planes marca la línea, lleva a ella y no guarda el plan', async () => {
+  const { ctx, page, errors } = await open(browser);
+  await go(page, '#/taller'); await page.locator('[data-act="shop-tab"][data-v="plan"]').click(); assert.match(page.url(), /#\/taller\/plan$/);
+  await page.locator('[data-act="plan-load"][data-v="dvwa-auth"]').click(); await page.waitForSelector('#plan-out .verdict.ok');
+  const t = await page.locator('#plan-in').inputValue(); await page.fill('#plan-in', t.replace('type: passiveScan-wait', 'type: pasiveScan-wait')); await page.waitForSelector('#plan-out .verdict.ko');
+  await page.locator('[data-act="plan-line"]').first().click();
+  assert.match(await page.locator('#plan-in').evaluate(e => e.value.slice(e.selectionStart, e.selectionEnd)), /pasiveScan-wait/);
+  await dropFile(page, join(ROOT, 'lab/zap/plans/juice-full.yaml')); await page.waitForSelector('#plan-out .verdict.ok');
+  assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes('juice-shop:3000'), 'un plan puede llevar contraseñas: no se guarda'); assert.deepEqual(errors, []); await ctx.close();
+});
+
+test('la copia lleva el entreno, el perfil y el informe; importarla los recupera y borrar los quita', async () => {
+  const a = await open(browser); await go(a.page, '#/taller'); await a.page.locator('[data-act="tri-demo"]').click(); await go(a.page, '#/e/s09-2'); await a.page.fill('#dr-in', '2000'); await a.page.keyboard.press('Enter');
+  await go(a.page, '#/ajustes'); const [dl] = await Promise.all([a.page.waitForEvent('download'), a.page.locator('[data-act="export"]').click()]); const copy = file('copia.json', readFileSync(await dl.path(), 'utf8')); await a.ctx.close();
+  const b = await open(browser, { perfil: { name: '', goal: '' } }); await go(b.page, '#/ajustes'); await importFile(b.page, copy); await b.page.waitForSelector('#cOk'); assert.match(await b.page.locator('.modal').innerText(), /1 ejercicios resueltos y un informe en el Taller/); await b.page.locator('#cOk').click();
+  await b.page.waitForFunction(() => /Progreso importado/.test(document.querySelector('#toasts')?.textContent || '')); assert.equal(await b.page.locator('.side .me b').innerText(), 'Ana Prueba'); assert.equal((await state(b.page)).drills['s09-2'].ok, true);
+  await go(b.page, '#/taller'); assert.equal(await b.page.locator('.al').count(), 26);
+  await go(b.page, '#/ajustes'); await b.page.locator('[data-act="reset"]').click(); await b.page.fill('#cTyped', 'BORRAR'); await b.page.locator('#cOk').click();
+  assert.deepEqual((await state(b.page)).drills, {}); assert.equal(await b.page.evaluate(() => localStorage.getItem('zaplab:triage')), null); assert.equal(await b.page.locator('.side .me b').innerText(), 'Ana Prueba', 'el perfil se queda'); await b.ctx.close();
+});
+
+test('móvil: Más reúne perfil, recursos, WSTG, ajustes y Acerca de; un ejercicio y el Taller abiertos no se desbordan', async () => {
+  const { ctx, page, errors } = await open(browser, { width: 390, height: 844 });
+  assert.equal(await page.locator('#tabbar a').count(), 5); await page.locator('#tabbar a').last().click(); await page.waitForSelector('#main .me');
+  assert.equal(await page.locator('#main .dlist a').count(), 4); await page.locator('#main [data-act="profile"]').click(); await page.fill('#pf-n', 'Luz'); await page.keyboard.press('Enter'); await page.waitForSelector('#pf', { state: 'detached' });
+  assert.equal(await page.locator('#main .me b').innerText(), 'Luz'); await go(page, '#/wstg'); assert.match(await page.locator('#tabbar [aria-current="page"]').innerText(), /Más/);
+  for (const x of ['s06-4', 's11-1', 's05-4']) { await go(page, `#/e/${x}`); await page.locator('[data-act="drill-hint"]').click(); await page.locator('[data-act="drill-sol"]').click(); assert.deepEqual(await overflow(page), [], x); }
+  await go(page, '#/taller'); await page.locator('[data-act="tri-demo"]').click(); await page.evaluate(() => document.querySelectorAll('.al').forEach(d => { d.open = true; })); await page.waitForFunction(() => document.querySelectorAll('.al-b').length === 26); assert.deepEqual(await overflow(page), []);
+  assert.deepEqual(errors, []); await ctx.close();
 });
