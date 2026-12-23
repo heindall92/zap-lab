@@ -78,6 +78,14 @@ jobs:
           curl -fsS -c "$j" -b "$j" -o /dev/null -d "username=admin&password=password&Login=Login&user_token=$tok" http://127.0.0.1:4280/login.php
           curl -fsS -c "$j" -b "$j" http://127.0.0.1:4280/index.php | grep -q "Welcome to Damn Vulnerable Web Application"
 
+      - name: ZAP entra en DVWA con sesión y encuentra la inyección y el XSS
+        if: matrix.lab == 'dvwa'
+        run: |
+          ./lab/lab.sh cookies
+          ./lab/lab.sh scan dvwa
+          ./lab/lab.sh scan dvwa-inyeccion
+          python3 -I -c "import json; r=json.load(open('lab/reports/dvwa-inyeccion.json')); ids={a['pluginid'] for s in r['site'] for a in s['alerts']}; assert {'40018','40012'} <= ids, ids; print(len(ids), 'reglas con alertas')"
+
       - name: WebGoat registra un usuario y WebWolf lo acepta
         if: matrix.lab == 'webgoat'
         run: |
@@ -90,10 +98,10 @@ jobs:
         run: ./lab/lab.sh logs
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: matrix.lab == 'juice' && always()
+        if: matrix.lab != 'webgoat' && always()
         with:
-          name: zap-baseline-report
-          path: lab/reports/juice-baseline.*
+          name: zap-report-${{ matrix.lab }}
+          path: lab/reports/*
           if-no-files-found: ignore
 
       - name: Parar

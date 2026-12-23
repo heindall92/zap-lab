@@ -1,6 +1,6 @@
-// ZAP Lab · compilación: concatena data.js, los iconos, about.js y app.js en un único HTML con CSS, fuentes e iconos incrustados,
+// ZAP Lab · compilación: concatena los ficheros de src/, los iconos, los planes de lab/ y el informe de ejemplo en un único HTML con CSS, fuentes e iconos incrustados,
 // y fija la CSP con los hashes sha256 del script y el estilo. Sin dependencias: solo Node.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +27,7 @@ function iconNames(src) {
   const kind = /const KIND_ICON = \{([^}]*)\}/.exec(src); if (kind) for (const q of kind[1].matchAll(/: "([a-z0-9-]+)"/g)) names.add(q[1]);
   // toast(…, "icono") y mhead(…, "icono"): se aceptan solo si existen en Lucide (el patrón también atrapa textos cortos)
   for (const m of src.matchAll(/(?:toast|mhead)\([^;]*?, "([a-z0-9-]+)"\)/g)) if (existsSync(join(ROOT, LUCIDE, m[1] + '.svg'))) names.add(m[1]);
-  for (const n of ['circle-check', 'circle-dashed', 'link', 'rotate-ccw', 'list-checks', 'trophy']) names.add(n);
+  for (const n of ['hand', 'circle-x', 'file-text', 'circle-check', 'circle-dashed', 'link', 'rotate-ccw', 'list-checks', 'trophy']) names.add(n);
   return [...names].filter(n => !['sm', 'xs', 'lg'].includes(n)).sort();
 }
 function iconChunk(src) {
@@ -39,11 +39,20 @@ function iconChunk(src) {
   }));
   return `/* iconos: Lucide ${names.length} (ISC) */\nconst ICONS = ${JSON.stringify(icons)};\nconst APP_VERSION = ${JSON.stringify(JSON.parse(rd('package.json')).version)};\n`;
 }
+/* Planes del laboratorio e informe de ejemplo para el Taller. «<» va escapado: el informe trae HTML y no puede cerrar el script. */
+function labChunk() {
+  const js = v => JSON.stringify(v).replace(/</g, '\\u003c'), dir = 'lab/zap/plans';
+  const plans = Object.fromEntries(readdirSync(join(ROOT, dir)).filter(f => f.endsWith('.yaml')).sort().map(f => [f.slice(0, -5), rd(`${dir}/${f}`)]));
+  return `/* lab/zap/plans y src/ejemplo */\nconst LAB_PLANS = ${js(plans)};\nconst EJEMPLO = ${js(JSON.stringify(JSON.parse(rd('src/ejemplo/dvwa-inyeccion.json'))))};\n`;
+}
 const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#3d78ff"/><g fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(12 12) scale(1.6667)"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></g></svg>`;
 
 export function build() {
-  const app = rd('src/app.js'), data = rd('src/data.js'), about = rd('src/about.js');
-  const script = [`/* src/data.js */\n${data}`, iconChunk(app + data + about), `/* src/about.js */\n${about}`, `/* src/app.js */\n${app}`].join('\n');
+  // Todo comparte ámbito: primero los datos y la lógica pura; después las vistas y, al final, app.js, que arranca.
+  const js = Object.fromEntries(['data', 'plan', 'triage', 'drills', 'about', 'practice', 'app'].map(n => [n, rd(`src/${n}.js`)])), part = n => `/* src/${n}.js */\n${js[n]}`;
+  // app.js crea los ajustes y el estado que practice.js lee al cargar, así que las vistas de práctica van justo antes del arranque.
+  const [head, boot] = js.app.split('/* ---------- arranque ---------- */'); if (!boot) throw new Error('app.js: falta la marca de arranque');
+  const script = [...['data', 'plan', 'triage', 'drills'].map(part), iconChunk(Object.values(js).join('\n')), labChunk(), part('about'), `/* src/app.js */\n${head}`, part('practice'), `/* arranque */\n${boot}`].join('\n');
   let style = rd('src/style.css') + '\n' + rd('src/pin.css');
   for (const [k, p] of Object.entries(FONTS)) style = style.replace(k, `data:font/woff2;base64,${b64(p)}`);
   if (/__FONT_/.test(style)) throw new Error('Falta incrustar una fuente');

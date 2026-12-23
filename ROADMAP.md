@@ -27,12 +27,12 @@ Una versión solo se da por terminada cuando cumple todo esto:
 | ✅ 1.1.0 | Laboratorio Docker aislado con ZAP sin interfaz; pruebas e2e y de accesibilidad de verdad; correcciones de móvil y contraste; README nuevo. |
 | ✅ 1.2.0 | «Acerca de» como en el resto del ecosistema: autor, 18 proyectos con «Estás aquí», privacidad, licencias y aviso. |
 | ✅ 1.2.1 | Repositorio público: «Acerca de» enseña el código y las incidencias. |
+| ✅ 1.3.0 | Dos planes con sesión contra DVWA que fallan si no entran o no encuentran nada; Entreno con 48 ejercicios; Taller de triaje y revisor de planes; perfil propio. |
 
 ## Siguientes versiones
 
 | Versión | Qué traerá |
 |---|---|
-| ⏭️ 1.3.0 | Plan del Automation Framework autenticado contra DVWA (sesión 07), con el *login* por navegador y verificación por texto. |
 | ⏭️ 1.4.0 | Retos con *flag* sobre el laboratorio local (Juice Shop expone su propio marcador de retos): la sesión se marca al resolverlos. |
 
 ## Integraciones propuestas

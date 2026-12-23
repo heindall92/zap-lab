@@ -19,13 +19,17 @@ const store = {
 };
 const settings = Object.assign({ theme: matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark", accent: "azul", lang: (navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en", themeFx: "drop", recent: [] }, store.get(SKEY) || {});
 if (!ACCENTS.some(a => a[0] === settings.accent)) settings.accent = "azul";
+/* Perfil: un nombre y un objetivo. null = todavía no se ha preguntado. */
+const GOALS = [["ewpt", L("Preparar el eWPT", "Prepare for the eWPT")], ["curro", L("Auditar webs en el trabajo", "Audit sites at work")], ["ctf", L("CTF y laboratorios", "CTFs and labs")], ["libre", L("Aprender a mi ritmo", "Learn at my own pace")]];
+const cleanProfile = p => (p && typeof p === "object" ? { name: String(typeof p.name === "string" ? p.name : "").replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, "").trim().slice(0, 60), goal: GOALS.some(g => g[0] === p.goal) ? p.goal : "" } : null);
+settings.profile = cleanProfile(settings.profile);
 let LANG = settings.lang === "en" ? "en" : "es";
 const saveSettings = () => store.set(SKEY, settings);
 const tx = (es, en) => (LANG === "es" ? es : en);
 const T = o => (o && typeof o === "object" ? o[LANG] ?? o.es : o ?? "");
 
 /* ---------- progreso: pasos, notas, plan y actividad (solo lo que marca el usuario) ---------- */
-const emptyState = () => ({ v: 1, steps: {}, notes: {}, plan: {}, log: [], updated: 0 });
+const emptyState = () => ({ v: 1, steps: {}, notes: {}, plan: {}, drills: {}, log: [], updated: 0 });
 function cleanState(raw) {
   const s = emptyState(); if (!raw || typeof raw !== "object") return s;
   const sid = new Set(SESSIONS.map(x => x.id));
@@ -37,6 +41,7 @@ function cleanState(raw) {
   }
   if (raw.plan && typeof raw.plan === "object") for (const [d, l] of Object.entries(raw.plan)) if (/^\d{4}-\d{2}-\d{2}$/.test(d) && Array.isArray(l)) { const ok = [...new Set(l.filter(i => sid.has(i)))]; if (ok.length) s.plan[d] = ok; }
   if (Array.isArray(raw.log)) s.log = raw.log.filter(e => e && sid.has(e.s) && Number.isFinite(e.t) && Number.isInteger(e.i)).slice(-400).map(e => ({ t: e.t, s: e.s, i: e.i, on: !!e.on }));
+  if (raw.drills && typeof raw.drills === "object") for (const d of DRILLS) { const x = Object.hasOwn(raw.drills, d.id) ? raw.drills[d.id] : null; if (x && typeof x === "object") s.drills[d.id] = { ok: x.ok === true, seen: x.seen === true, n: Number.isInteger(x.n) && x.n > 0 ? Math.min(x.n, 9999) : 0 }; }
   s.updated = Number.isFinite(raw.updated) ? raw.updated : 0;
   return s;
 }
@@ -363,9 +368,9 @@ document.addEventListener("submit", e => {
   const ni = $("#plan-in"); ni && ni.focus();
 });
 
-/* ---------- Dynamic Drop Zone (Pin UI): importar la copia JSON ---------- */
-function dzHtml({ title, hint }) {
-  return `<div class="dzwrap"><div class="dz" data-dz="data" data-act="pick-data" role="button" tabindex="0" aria-describedby="dzh">
+/* ---------- Dynamic Drop Zone (Pin UI): copia de progreso, informe de ZAP o plan ---------- */
+function dzHtml({ title, hint, kind = "data" }) {
+  return `<div class="dzwrap"><div class="dz" data-dz="${kind}" data-act="pick-data" role="button" tabindex="0" aria-describedby="dzh">
     <span class="dz-hole" aria-hidden="true"><span class="dz-rings">${Array.from({ length: 8 }, (_, i) => `<i class="r${i}"></i>`).join("")}</span><span class="dz-debris">${Array.from({ length: 10 }, (_, i) => `<b class="d${i}"></b>`).join("")}</span><span class="dz-core"></span></span>
     <span class="dz-copy"><b>${title}</b><span class="small" id="dzh">${hint}</span></span></div><p class="dz-msg small" role="status" aria-live="polite"></p></div>`;
 }
@@ -392,22 +397,41 @@ function dzReject(z, msg) {
   dzMsg(z, msg, true);
   if (!REDUCED.matches) z.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(5px)" }, { transform: "translateX(-3px)" }, { transform: "translateX(0)" }], { duration: 320, easing: EASE_OUT });
 }
-const MAX_IMPORT = 2 * 1024 * 1024;
+const MB = 1024 * 1024;
+/* Qué admite cada zona, qué dice cuando no puede y qué hace con el texto leído. */
+const DZ_KINDS = {
+  data: { accept: ".json,application/json", ext: /\.json$/i, mime: "application/json", max: 6 * MB, bad: () => tx("Eso no es un .json de ZAP Lab.", "That is not a ZAP Lab .json file."), big: () => tx("El archivo pasa de 6 MB: no parece una copia de ZAP Lab.", "The file is over 6 MB: it does not look like a ZAP Lab backup."), take: takeBackup },
+  zap: { accept: ".json,application/json", ext: /\.json$/i, mime: "application/json", max: 20 * MB, bad: () => tx("Hace falta el informe en JSON: el HTML y el XML no valen aquí.", "The JSON report is needed: HTML and XML do not work here."), big: () => tx("El informe pasa de 20 MB. Limita las alertas por regla o el alcance y vuelve a sacarlo.", "The report is over 20 MB. Limit alerts per rule or the scope and export it again."), take: takeReport },
+  plan: { accept: ".yaml,.yml", ext: /\.ya?ml$/i, mime: "application/yaml", max: 200 * 1024, bad: () => tx("Un plan es un archivo .yaml o .yml.", "A plan is a .yaml or .yml file."), big: () => tx("El archivo pasa de 200 KB: no parece un plan.", "The file is over 200 KB: it does not look like a plan."), take: takePlan },
+};
 async function dzAccept(z, files) {
   dzMsg(z, "");
-  const f = files[0]; if (!f) return;
+  const f = files[0], k = DZ_KINDS[z.dataset.dz]; if (!f) return;
   if (files.length > 1) return dzReject(z, tx("Suelta un solo archivo.", "Drop a single file."));
-  if (!(/\.json$/i.test(f.name) || f.type === "application/json")) return dzReject(z, tx("Eso no es un .json de ZAP Lab.", "That is not a ZAP Lab .json file."));
-  if (f.size > MAX_IMPORT) return dzReject(z, tx("El archivo pasa de 2 MB: no parece una copia de ZAP Lab.", "The file is over 2 MB: it does not look like a ZAP Lab backup."));
-  let data; try { data = JSON.parse(await f.text()); } catch { return dzReject(z, tx("El JSON no se puede leer.", "The JSON cannot be parsed.")); }
+  if (!(k.ext.test(f.name) || f.type === k.mime)) return dzReject(z, k.bad());
+  if (f.size > k.max) return dzReject(z, k.big());
+  let text; try { text = await f.text(); } catch { return dzReject(z, tx("El archivo no se puede leer.", "The file cannot be read.")); }
+  return k.take(z, text, f);
+}
+const parseJson = (z, text) => { try { return JSON.parse(text.replace(/^\ufeff/, "")); } catch { dzReject(z, tx("El JSON no se puede leer.", "The JSON cannot be parsed.")); } };
+async function takeBackup(z, text) {
+  const data = parseJson(z, text); if (data === undefined) return;
   if (!data || data.app !== "zap-lab" || !data.state) return dzReject(z, tx("Ese JSON no es una copia de ZAP Lab.", "That JSON is not a ZAP Lab backup."));
-  const next = cleanState(data.state), n = SESSIONS.reduce((a, x) => a + (next.steps[x.id] || []).filter(Boolean).length, 0), nn = Object.keys(next.notes).length;
-  if (!(await confirmBox(tx(`La copia trae ${n} pasos marcados y ${nn} notas. Sustituirá tu progreso actual.`, `The backup has ${n} ticked steps and ${nn} notes. It will replace your current progress.`), { okLabel: tx("Importar", "Import") }))) return dzMsg(z, tx("Importación cancelada.", "Import cancelled."));
-  dzSwallow(z); S = next; save();
+  const next = cleanState(data.state), n = SESSIONS.reduce((a, x) => a + (next.steps[x.id] || []).filter(Boolean).length, 0), nn = Object.keys(next.notes).length, nd = Object.values(next.drills).filter(d => d.ok).length, tri = cleanTriage(data.triage);
+  if (!(await confirmBox(tx(`La copia trae ${n} pasos marcados, ${nn} notas, ${nd} ejercicios resueltos y ${tri ? "un informe en el Taller" : "ningún informe en el Taller"}. Sustituirá tu progreso actual.`, `The backup has ${n} ticked steps, ${nn} notes, ${nd} solved drills and ${tri ? "a report in the Workshop" : "no report in the Workshop"}. It will replace your current progress.`), { okLabel: tx("Importar", "Import") }))) return dzMsg(z, tx("Importación cancelada.", "Import cancelled."));
+  dzSwallow(z); S = next; TRI = tri; UI.draft = {}; UI.openAl = -1; saveTri(); save();
+  const p = cleanProfile(data.profile); if (p && p.name && !profile().name) { settings.profile = p; saveSettings(); refreshMe(); }
   setTimeout(() => { render({ keepScroll: true }); toast(tx("Progreso importado", "Progress imported"), "upload"); }, REDUCED.matches ? 0 : 700);
 }
+function takeReport(z, text, f) {
+  const data = parseJson(z, text); if (data === undefined) return;
+  const err = openReport(data, f.name);
+  if (err) return dzReject(z, err === "empty" ? tx("El informe no trae ninguna alerta. Revisa que el escaneo llegara a la aplicación.", "The report has no alerts. Check that the scan reached the application.") : tx("Ese JSON no es un informe «Traditional JSON» de ZAP.", "That JSON is not a ZAP «Traditional JSON» report."));
+  dzSwallow(z); setTimeout(() => { paintShop(); $("#shop summary")?.focus(); toast(tx("Informe abierto", "Report opened"), "file-text"); }, REDUCED.matches ? 0 : 700);
+}
+function takePlan(z, text) { dzSwallow(z); UI.plan = text.replace(/^\ufeff/, "").replace(/\r\n?/g, "\n"); $("#plan-in").value = UI.plan; planChanged(true); }
 function pickData(z) {
-  const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json";
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = DZ_KINDS[z.dataset.dz].accept;
   inp.addEventListener("change", () => dzAccept(z, [...inp.files])); inp.click();
 }
 document.addEventListener("dragenter", e => { if (hasFiles(e)) document.body.classList.add("dragging-files"); });
@@ -426,31 +450,32 @@ document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === 
 
 /* ---------- exportar / borrar ---------- */
 function exportJson() {
-  const blob = new Blob([JSON.stringify({ app: "zap-lab", version: APP_VERSION, exported: new Date().toISOString(), state: S }, null, 2)], { type: "application/json" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `zap-lab-progreso-${ymd(new Date())}.json`;
-  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  saveFile(`zap-lab-progreso-${ymd(new Date())}.json`, JSON.stringify({ app: "zap-lab", version: APP_VERSION, exported: new Date().toISOString(), profile: settings.profile, state: S, triage: TRI }, null, 2), "application/json");
   toast(tx("Copia descargada", "Backup downloaded"), "download");
 }
 async function resetAll() {
   const word = tx("BORRAR", "RESET");
-  if (!(await confirmBox(tx("Se borrarán todos los pasos marcados, las notas y el plan de este navegador. Exporta antes una copia si la quieres conservar.", "All ticked steps, notes and plan in this browser will be deleted. Export a backup first if you want to keep them."), { okLabel: tx("Borrar progreso", "Delete progress"), typed: word }))) return;
-  S = emptyState(); save(); render({ keepScroll: true }); toast(tx("Progreso borrado", "Progress deleted"), "trash-2");
+  if (!(await confirmBox(tx("Se borrarán los pasos marcados, las notas, el plan, el entreno y el informe del Taller. Tu perfil y tus ajustes se quedan. Exporta antes una copia si la quieres conservar.", "Your ticked steps, notes, plan, drills and Workshop report will be deleted. Your profile and settings stay. Export a backup first if you want to keep them."), { okLabel: tx("Borrar progreso", "Delete progress"), typed: word }))) return;
+  S = emptyState(); TRI = null; UI.draft = {}; UI.plan = ""; saveTri(); save(); render({ keepScroll: true }); toast(tx("Progreso borrado", "Progress deleted"), "trash-2");
 }
 
 /* ---------- Search Card (Pin UI, Ctrl K): la píldora crece hasta ser la tarjeta ---------- */
-const SC_CATS = [["session", () => tx("Sesiones", "Sessions"), "layers"], ["step", () => tx("Pasos", "Steps"), "list-checks"], ["res", () => tx("Recursos", "Resources"), "library"], ["wstg", () => "WSTG", "shield-check"], ["page", () => tx("Páginas", "Pages"), "layout-dashboard"], ["action", () => tx("Acciones", "Actions"), "sliders-horizontal"]];
+const SC_CATS = [["session", () => tx("Sesiones", "Sessions"), "layers"], ["step", () => tx("Pasos", "Steps"), "list-checks"], ["drill", () => tx("Entreno", "Drills"), "dumbbell"], ["res", () => tx("Recursos", "Resources"), "library"], ["wstg", () => "WSTG", "shield-check"], ["page", () => tx("Páginas", "Pages"), "layout-dashboard"], ["action", () => tx("Acciones", "Actions"), "sliders-horizontal"]];
 let scOn = new Set(SC_CATS.map(c => c[0])), scCleared = null;
 const KIND_ICON = { doc: "book-open", video: "circle-play", lab: "flask-conical", wstg: "shield-check", tool: "wrench", course: "graduation-cap" };
 function scItems() {
   const it = [], add = (key, cat, icon, label, sub, run) => it.push({ key, cat, icon, label, sub, run, hay: fold(label + " " + (sub || "")) });
-  PAGES.forEach(p => add("p:" + p.id, "page", p.icon, p.label(), "", () => go(p.hash)));
+  PAGES.filter(p => p.id !== "more").forEach(p => add("p:" + p.id, "page", p.icon, p.label(), "", () => go(p.hash)));
   SESSIONS.forEach(x => add("s:" + x.id, "session", x.icon, `${sNum(x)} · ${T(x.title)}`, T(x.goal), () => go("#/s/" + x.id)));
   SESSIONS.forEach(x => x.steps.forEach((s, i) => add(`st:${x.id}:${i}`, "step", stepsOf(x.id)[i] ? "circle-check" : "circle-dashed", T(s), `${sNum(x)} · ${T(x.title)}`, () => go("#/s/" + x.id, { focusStep: i }))));
+  DRILLS.forEach(d => add("d:" + d.id, "drill", DSTAT[dStat(d.id)][2], T(d.t), `${sNum(SESSIONS.find(x => d.id.startsWith(x.id)))} · ${DK[d.k]()}`, () => go("#/e/" + d.id)));
   Object.entries(RES).forEach(([k, r]) => add("r:" + k, "res", KIND_ICON[r.k] || "link", T(r.t), r.s, () => window.open(r.u, "_blank", "noopener")));
   Object.entries(WSTG_T).forEach(([k, w]) => add("w:" + k, "wstg", "shield-check", `WSTG-${k} · ${T(w.n)}`, tx("Abrir en el mapa WSTG", "Open in the WSTG map"), () => go("#/wstg", { hl: k })));
   add("a:theme", "action", settings.theme === "dark" ? "sun" : "moon", themeLabel(), "Shift+T", toggleTheme);
   add("a:lang", "action", "languages", tx("Switch to English", "Cambiar a español"), "", () => setLang(LANG === "es" ? "en" : "es"));
   add("a:export", "action", "download", tx("Exportar progreso (.json)", "Export progress (.json)"), "", exportJson);
+  add("a:profile", "action", "user-round", tx("Editar tu perfil", "Edit your profile"), "", () => openProfile());
+  add("a:plan", "action", "workflow", tx("Revisar un plan YAML", "Check a YAML plan"), tx("Taller", "Workshop"), () => go("#/taller/plan"));
   add("a:import", "action", "upload", tx("Importar progreso", "Import progress"), "", () => go("#/ajustes", { focusDz: true }));
   return it;
 }
@@ -524,22 +549,28 @@ function openPalette(ev) {
 
 /* ---------- rutas ---------- */
 const PAGES = [
-  { id: "home", hash: "#/", icon: "layout-dashboard", label: () => tx("Resumen", "Overview") },
-  { id: "sessions", hash: "#/sesiones", icon: "layers", label: () => tx("Sesiones", "Sessions") },
-  { id: "res", hash: "#/recursos", icon: "library", label: () => tx("Recursos", "Resources") },
-  { id: "wstg", hash: "#/wstg", icon: "shield-check", label: () => tx("Mapa WSTG", "WSTG map") },
-  { id: "settings", hash: "#/ajustes", icon: "settings", label: () => tx("Ajustes", "Settings") },
-  { id: "about", hash: "#/acerca", icon: "info", label: () => tx("Acerca de", "About"), tab: false },
+  { id: "home", hash: "#/", icon: "layout-dashboard", tab: true, label: () => tx("Resumen", "Overview") },
+  { id: "sessions", hash: "#/sesiones", icon: "layers", tab: true, label: () => tx("Sesiones", "Sessions") },
+  { id: "train", hash: "#/entreno", icon: "dumbbell", tab: true, label: () => tx("Entreno", "Drills") },
+  { id: "shop", hash: "#/taller", icon: "clipboard-check", tab: true, label: () => tx("Taller", "Workshop") },
+  { id: "res", hash: "#/recursos", icon: "library", label: () => tx("Recursos", "Resources"), sub: () => tx("Documentación, vídeos y laboratorios", "Docs, videos and labs") },
+  { id: "wstg", hash: "#/wstg", icon: "shield-check", label: () => tx("Mapa WSTG", "WSTG map"), sub: () => tx("Qué pruebas practica cada sesión", "Which tests each session practises") },
+  { id: "settings", hash: "#/ajustes", icon: "settings", label: () => tx("Ajustes", "Settings"), sub: () => tx("Tema, acento, idioma y copia de tus datos", "Theme, accent, language and data backup") },
+  { id: "about", hash: "#/acerca", icon: "info", label: () => tx("Acerca de", "About"), sub: () => tx("Autor, licencias y privacidad", "Author, licences and privacy") },
+  { id: "more", hash: "#/mas", icon: "ellipsis", tab: true, label: () => tx("Más", "More") },
 ];
+const tabOf = r => ({ session: "sessions", drill: "train", res: "more", wstg: "more", settings: "more", about: "more" }[r.name] || r.name);
 function route() {
   const h = location.hash.replace(/^#\/?/, ""), [a, b] = h.split("/");
   if (a === "s" && SESSIONS.some(x => x.id === b)) return { name: "session", id: b };
-  return { name: { sesiones: "sessions", recursos: "res", wstg: "wstg", ajustes: "settings", acerca: "about" }[a] || "home" };
+  if (a === "e" && DRILLS.some(x => x.id === b)) return { name: "drill", id: b };
+  return { name: { sesiones: "sessions", entreno: "train", taller: "shop", recursos: "res", wstg: "wstg", ajustes: "settings", acerca: "about", mas: "more" }[a] || "home" };
 }
+const VIEW = { home: () => viewHome(), sessions: () => viewSessions(), session: r => viewSession(r.id), train: () => viewTrain(), drill: r => viewDrill(r.id), shop: () => viewShop(), res: () => viewRes(), wstg: () => viewWstg(), settings: () => viewSettings(), about: () => viewAbout(), more: () => viewMore() };
 let NAV_OPTS = {}, firstRender = true;
 function go(hash, opts = {}) { NAV_OPTS = opts; const cur = location.hash || "#/"; if (cur === hash) render(); else location.hash = hash; }
-addEventListener("hashchange", () => render());
-const UI = { sessFilter: "all", resKind: "all", resQ: "", sessRes: {} };
+addEventListener("hashchange", () => { UI.peek = ""; render(); });
+const UI = { sessFilter: "all", resKind: "all", resQ: "", sessRes: {}, drillFilter: "all", draft: {}, peek: "", plan: "", openAl: -1 };
 
 /* ---------- piezas comunes ---------- */
 const meter = (p, label) => `<div class="meter ${p >= 1 ? "full" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p * 100)}" aria-label="${esc(label)}"><i data-sty="--p:${p.toFixed(3)}"></i></div>`;
@@ -572,7 +603,7 @@ function viewHome() {
   const hello = t.d === 0 ? tx("Empieza por la sesión 1: instalas ZAP y lanzas tu primer escaneo contra Juice Shop.", "Start with session 1: install ZAP and run your first scan against Juice Shop.")
     : t.done === SESSIONS.length ? tx("Has completado las 12 sesiones. Repasa tus notas antes del eWPT.", "You have completed all 12 sessions. Review your notes before the eWPT.")
     : tx(`Llevas ${t.d} de ${t.n} pasos. Sigue donde lo dejaste.`, `You have done ${t.d} of ${t.n} steps. Pick up where you left off.`);
-  return `${head("radar", "ZAP Lab", tx("Aprende a auditar con ZAP", "Learn to audit with ZAP"), esc(hello))}
+  return `${head("radar", "ZAP Lab", tx("Aprende a auditar con ZAP", "Learn to audit with ZAP"), esc((profile().name ? tx("Hola, ", "Hi, ") + profile().name.split(/\s+/)[0] + ". " : "") + hello))}
   <div class="split">
     <div class="stack">
       <section class="card" aria-labelledby="h-prog">
@@ -594,6 +625,7 @@ function viewHome() {
     </div>
     <div class="stack">
       ${calendarHtml()}
+      ${homeDrills()}
       <section class="card" aria-labelledby="h-cov"><div class="h2row">${ic("shield-check")}<h2 id="h-cov">${tx("Pruebas WSTG practicadas", "WSTG tests practised")}</h2></div>
         <p class="small muted" data-sty="margin-bottom:8px">${tx("Una prueba cuenta cuando completas una sesión que la trabaja.", "A test counts once you complete a session that covers it.")}</p>
         ${cov.map(r => `<div class="cov"><a href="#/wstg" aria-label="${r.c} · ${esc(T(r.name))}">${r.c}</a><div>${meter(r.done.length / r.ids.length, `${r.c}: ${r.done.length} ${tx("de", "of")} ${r.ids.length}`)}<span class="nm">${esc(T(r.name))}</span></div><span class="num small muted">${r.done.length}/${r.ids.length}</span></div>`).join("")}
@@ -627,6 +659,7 @@ function viewSession(id) {
     <div class="stack">
       <section class="card theory" aria-labelledby="h-th"><div class="h2row">${ic("book-open")}<h2 id="h-th">${tx("Teoría", "Theory")}</h2></div>${x.theory.map(p => `<p>${esc(T(p))}</p>`).join("")}</section>
       ${taskCardHtml(x)}
+      ${sessDrills(x)}
       <section class="card notes" aria-labelledby="h-nt"><div class="h2row">${ic("notebook-pen")}<h2 id="h-nt">${tx("Tus notas", "Your notes")}</h2><span class="grow"></span><span class="small faint" data-note-st aria-live="polite"></span></div>
         <label class="sr" for="note-${x.id}">${tx("Notas de la sesión", "Session notes")} ${sNum(x)}</label>
         <textarea id="note-${x.id}" data-note="${x.id}" maxlength="20000" placeholder="${tx("Alertas que encontraste, comandos que te sirvieron, dudas para repasar…", "Alerts you found, commands that worked, questions to review…")}">${esc(S.notes[x.id] || "")}</textarea></section>
@@ -670,7 +703,8 @@ function viewSettings() {
   const row = (title, sub, ctl) => `<div class="set-row"><div class="tx"><b>${title}</b><span>${sub}</span></div>${ctl}</div>`;
   return `${head("settings", `ZAP Lab ${esc(APP_VERSION)}`, tx("Ajustes", "Settings"), tx("Todo se guarda solo en este navegador. No hay servidor ni cuentas: exporta una copia para pasarla a otro equipo.", "Everything is stored only in this browser. There is no server or account: export a backup to move it to another device."))}
   <div class="grid2">
-    <section class="card" aria-labelledby="h-look"><div class="h2row">${ic("palette")}<h2 id="h-look">${tx("Apariencia", "Appearance")}</h2></div>
+    <section class="card" aria-labelledby="h-look"><div class="h2row">${ic("palette")}<h2 id="h-look">${tx("Perfil y apariencia", "Profile and appearance")}</h2></div>
+      ${row(tx("Perfil", "Profile"), esc(profile().name ? `${profile().name} · ${goalLabel()}` : tx("Sin nombre todavía.", "No name yet.")), `<button type="button" class="btn" data-act="profile">${ic("pencil", "sm")}${tx("Editar", "Edit")}</button>`)}
       ${row(tx("Tema", "Theme"), tx("Claro u oscuro. Atajo: Shift+T.", "Light or dark. Shortcut: Shift+T."), seg(tx("Tema", "Theme"), "set-theme", settings.theme, [["light", tx("Claro", "Light")], ["dark", tx("Oscuro", "Dark")]], "set-theme"))}
       ${row(tx("Efecto al cambiar de tema", "Theme change effect"), tx("Con movimiento reducido el cambio es directo.", "With reduced motion the change is instant."), seg(tx("Efecto", "Effect"), "set-fx", fx, [["drop", tx("Gota", "Drop")], ["rain", tx("Lluvia", "Rain")], ["fade", tx("Fundido", "Fade")]]))}
       ${row(tx("Color de acento", "Accent colour"), esc(tx(acc[1], acc[2])), `<div class="swatches" role="group" aria-label="${tx("Color de acento", "Accent colour")}">${ACCENTS.map(([k, es, en]) => `<button type="button" class="swatch sw-${k}" data-act="accent" data-v="${k}" aria-pressed="${settings.accent === k}" aria-label="${esc(tx(es, en))}" title="${esc(tx(es, en))}"></button>`).join("")}</div>`)}
@@ -678,10 +712,10 @@ function viewSettings() {
     </section>
     <section class="card" aria-labelledby="h-data"><div class="h2row">${ic("hard-drive")}<h2 id="h-data">${tx("Tus datos", "Your data")}</h2></div>
       ${store.ok ? "" : `<div class="callout" data-sty="margin-bottom:12px">${ic("triangle-alert")}<p>${tx("Este navegador no deja guardar datos (modo privado o almacenamiento bloqueado): el progreso se perderá al cerrar. Exporta una copia.", "This browser does not allow saving data (private mode or blocked storage): progress will be lost on close. Export a backup.")}</p></div>`}
-      ${row(tx("Exportar progreso", "Export progress"), tx("Pasos, notas y plan en un .json.", "Steps, notes and plan as a .json file."), `<button type="button" class="btn primary" data-act="export">${ic("download", "sm")}${tx("Exportar", "Export")}</button>`)}
+      ${row(tx("Exportar progreso", "Export progress"), tx("Pasos, notas, plan, entreno e informe del Taller en un .json.", "Steps, notes, plan, drills and Workshop report as a .json file."), `<button type="button" class="btn primary" data-act="export">${ic("download", "sm")}${tx("Exportar", "Export")}</button>`)}
       ${row(tx("Importar progreso", "Import progress"), tx("Sustituye lo que hay ahora por la copia; antes te pide confirmación.", "Replaces what you have now with the backup; it asks for confirmation first."), "")}
-      ${dzHtml({ title: tx("Suelta aquí tu copia", "Drop your backup here"), hint: tx("o pulsa para elegirla · .json exportado desde ZAP Lab · máx. 2 MB", "or click to choose it · .json exported from ZAP Lab · max 2 MB") })}
-      ${row(tx("Borrar progreso", "Delete progress"), tx("Deja la app como nueva en este navegador.", "Resets the app in this browser."), `<button type="button" class="btn danger" data-act="reset">${ic("trash-2", "sm")}${tx("Borrar", "Delete")}</button>`)}
+      ${dzHtml({ title: tx("Suelta aquí tu copia", "Drop your backup here"), hint: tx("o pulsa para elegirla · .json exportado desde ZAP Lab · máx. 6 MB", "or click to choose it · .json exported from ZAP Lab · max 6 MB") })}
+      ${row(tx("Borrar progreso", "Delete progress"), tx("Pasos, notas, plan, entreno e informe del Taller.", "Steps, notes, plan, drills and Workshop report."), `<button type="button" class="btn danger" data-act="reset">${ic("trash-2", "sm")}${tx("Borrar", "Delete")}</button>`)}
     </section>
   </div>
   <section class="card set-about" data-sty="margin-top:16px" aria-labelledby="h-about"><div class="h2row">${ic("info")}<h2 id="h-about">${tx("Acerca de", "About")}</h2></div>
@@ -692,7 +726,7 @@ function viewSettings() {
 /* ---------- estructura ---------- */
 function navHtml() {
   const r = route(), here = p => (r.name === p ? 'aria-current="page"' : "");
-  return `${PAGES.slice(0, 4).map(p => `<a href="${p.hash}" ${here(p.id)}>${ic(p.icon)}<span class="nl">${p.label()}</span></a>`).join("")}
+  return `${PAGES.slice(0, 6).map(p => `<a href="${p.hash}" ${r.name === p.id || (p.id === "train" && r.name === "drill") ? 'aria-current="page"' : ""}>${ic(p.icon)}<span class="nl">${p.label()}</span>${p.id === "train" ? `<span class="cnt num">${dCount("done")}/${DRILLS.length}</span>` : ""}</a>`).join("")}
     <p class="nav-h">${tx("Sesiones", "Sessions")}</p>
     ${SESSIONS.map(x => { const s = sStat(x); return `<a href="#/s/${x.id}" class="${s.st === "done" ? "done" : ""}" ${r.name === "session" && r.id === x.id ? 'aria-current="page"' : ""}><span class="sn" aria-hidden="true">${s.st === "done" ? ic("check", "xs") : pad2(SESSIONS.indexOf(x) + 1)}</span><span class="nl">${esc(T(x.title))}</span><span class="cnt num ${s.st === "done" ? "full" : ""}"><span aria-hidden="true">${s.d}/${s.n}</span><span class="sr">, ${s.d} ${tx("de", "of")} ${s.n} ${tx("pasos", "steps")}</span></span></a>`; }).join("")}
     <p class="nav-h">App</p><a href="#/ajustes" ${here("settings")}>${ic("settings")}<span class="nl">${tx("Ajustes", "Settings")}</span></a>
@@ -702,6 +736,7 @@ function crumbs() {
   const r = route(), home = `<a href="#/">ZAP Lab</a>`, sep = ic("chevron-right", "xs");
   if (r.name === "home") return `<b aria-current="page">${tx("Resumen", "Overview")}</b>`;
   if (r.name === "session") { const x = SESSIONS.find(s => s.id === r.id); return `${home}${sep}<a href="#/sesiones">${tx("Sesiones", "Sessions")}</a>${sep}<b aria-current="page">${sNum(x)} · ${esc(T(x.title))}</b>`; }
+  if (r.name === "drill") return `${home}${sep}<a href="#/entreno">${tx("Entreno", "Drills")}</a>${sep}<b aria-current="page">${esc(T(DRILLS.find(d => d.id === r.id).t))}</b>`;
   return `${home}${sep}<b aria-current="page">${PAGES.find(p => p.id === r.name).label()}</b>`;
 }
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -711,7 +746,7 @@ function shellHtml() {
     <aside class="side" aria-label="${tx("Navegación", "Navigation")}"><div class="side-in">
       <a class="brand" href="#/"><span class="logo">${ic("radar")}</span><span><b>ZAP Lab</b><small>${tx("Estudio · eWPT", "Study · eWPT")}</small></span></a>
       <nav class="nav" id="nav" aria-label="${tx("Secciones", "Sections")}"></nav>
-      <div class="side-foot"><div class="me"><span class="av" aria-hidden="true">YR</span><span class="grow">Yoandy Ramírez<br><span class="faint small">Huelva, España</span></span></div></div>
+      <div class="side-foot">${meHtml()}</div>
     </div></aside>
     <div class="col">
       <header class="top"><div class="top-in">
@@ -735,12 +770,12 @@ function refreshShell() {
   const r = route();
   $("#nav").innerHTML = navHtml(); $("#crumbs").innerHTML = crumbs();
   const ab = $("[data-about-btn]"); if (r.name === "about") ab.setAttribute("aria-current", "page"); else ab.removeAttribute("aria-current");
-  $("#tabbar").innerHTML = PAGES.filter(p => p.tab !== false).map(p => `<a href="${p.hash}" ${r.name === p.id || (p.id === "sessions" && r.name === "session") ? 'aria-current="page"' : ""}>${ic(p.icon)}<span>${p.label()}</span></a>`).join("");
+  $("#tabbar").innerHTML = PAGES.filter(p => p.tab).map(p => `<a href="${p.hash}" ${tabOf(r) === p.id ? 'aria-current="page"' : ""}>${ic(p.icon)}<span>${p.label()}</span></a>`).join("");
   setSave();
 }
 function render({ keepScroll = false } = {}) {
   const r = route(), main = $("#main"), opts = NAV_OPTS, y = scrollY;
-  main.innerHTML = r.name === "session" ? viewSession(r.id) : r.name === "sessions" ? viewSessions() : r.name === "res" ? viewRes() : r.name === "wstg" ? viewWstg() : r.name === "settings" ? viewSettings() : r.name === "about" ? viewAbout() : viewHome();
+  main.innerHTML = VIEW[r.name](r);
   applySty(main);
   document.title = (r.name === "home" ? "" : (r.name === "about" ? tx("Acerca de", "About") : $("h1", main)?.textContent || "") + " · ") + "ZAP Lab";
   refreshShell(); ltMount(main); calMount(main);
@@ -790,7 +825,7 @@ document.addEventListener("input", e => {
 function tabSwitch(b, apply) {                               // la gota líquida se mueve y el contenido cambia al terminar el gesto
   ltSelect(b); apply();
   const swap = () => { const r = route(), main = $("#main"), card = b.closest(".ltabs").nextElementSibling;
-    const html = r.name === "sessions" ? viewSessions() : r.name === "res" ? viewRes() : viewSession(r.id);
+    const html = VIEW[r.name](r);
     const tmp = document.createElement("div"); tmp.innerHTML = html; applySty(tmp);
     const fresh = tmp.querySelector(`.ltabs[data-lt="${b.closest(".ltabs").dataset.lt}"]`).nextElementSibling;
     card.replaceWith(fresh); $$(".ltabs .lt-c", main).forEach((el, i) => { const n = $$(".ltabs .lt-c", tmp)[i]; if (n && n.textContent !== el.textContent) el.textContent = n.textContent; });
@@ -801,6 +836,7 @@ function tabSwitch(b, apply) {                               // la gota líquida
 document.addEventListener("click", e => {
   const b = e.target.closest?.("[data-act]"); if (!b) return;
   const a = b.dataset.act;
+  if (Object.hasOwn(PRACTICE_ACTS, a)) return PRACTICE_ACTS[a](b);
   if (a === "skip") { e.preventDefault(); $("#main").focus(); }
   else if (a === "theme") toggleTheme();
   else if (a === "set-theme") { if (settings.theme !== b.dataset.setTheme) switchTheme(b.dataset.setTheme); }
@@ -831,7 +867,7 @@ document.addEventListener("keydown", e => {
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
   if (!typing && !modalStack.length && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === "t") { e.preventDefault(); toggleTheme(); }
 });
-addEventListener("storage", e => { if (e.key === DKEY) { S = cleanState(store.get(DKEY)); render({ keepScroll: true }); } });
+addEventListener("storage", e => { if (e.key === DKEY) { S = cleanState(store.get(DKEY)); render({ keepScroll: true }); } if (e.key === TKEY) { TRI = cleanTriage(store.get(TKEY)); if (route().name === "shop") render({ keepScroll: true }); } });
 
 /* ---------- arranque ---------- */
 (function boot() {
@@ -839,4 +875,6 @@ addEventListener("storage", e => { if (e.key === DKEY) { S = cleanState(store.ge
   root.lang = LANG; root.dataset.accent = settings.accent; applyTheme(settings.theme);
   const app = $("#app"); app.innerHTML = shellHtml(); applySty(app);
   render();
+  // El perfil se pide la primera vez. A quien ya tiene progreso no se le interrumpe: lo edita cuando quiera.
+  if (!settings.profile && !S.updated) openProfile(true);
 })();

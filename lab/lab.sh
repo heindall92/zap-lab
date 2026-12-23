@@ -9,6 +9,9 @@
 #   ./lab/lab.sh up all           los tres
 #   ./lab/lab.sh scan baseline    plan pasivo contra Juice Shop  → lab/reports/juice-baseline.{html,json}
 #   ./lab/lab.sh scan full        plan con escaneo ACTIVO        → lab/reports/juice-full.{html,json}
+#   ./lab/lab.sh scan dvwa        plan pasivo con SESIÓN en DVWA → lab/reports/dvwa-auth.{html,json}
+#   ./lab/lab.sh scan dvwa-inyeccion   ACTIVO, solo SQLi y XSS   → lab/reports/dvwa-inyeccion.{html,json}
+#   ./lab/lab.sh cookies          entra en DVWA y guarda la sesión en ./cookies.txt (para curl -b)
 #   ./lab/lab.sh status | urls | logs [servicio] | down | reset | help
 set -Eeuo pipefail
 
@@ -29,7 +32,7 @@ die()  { printf '%s✗%s %s\n' "$R" "$Z" "$*" >&2; exit 1; }
 
 dc() { docker compose -f "$COMPOSE_FILE" --project-directory "$LAB_DIR" "$@"; }
 
-usage() { sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 check_bind() { # antes que nada: nunca publicar apps vulnerables fuera de loopback sin pedirlo expresamente
   case "$LAB_BIND" in
@@ -84,6 +87,19 @@ dvwa_setup() {
   rm -f "$jar"
 }
 
+# Entra en DVWA y guarda la sesión en ./cookies.txt, para los curl del Taller y del Entreno (curl -b cookies.txt …).
+cmd_cookies() {
+  local base="http://localhost:$DVWA_PORT" out="cookies.txt" token
+  dc ps --status running --services 2>/dev/null | grep -qx dvwa || die "DVWA no está levantado: ./lab/lab.sh up dvwa"
+  rm -f "$out"
+  # «localhost» y no 127.0.0.1: la cookie queda atada a ese nombre, que es el que usan los ejercicios.
+  token="$(curl -fsS -c "$out" -b "$out" "$base/login.php" | grep -o "name='user_token' value='[0-9a-f]*'" | grep -o "[0-9a-f]\{16,\}" | head -1)" || die "No pude leer login.php de DVWA."
+  curl -fsS -c "$out" -b "$out" -o /dev/null --data-urlencode "username=admin" --data-urlencode "password=password" --data-urlencode "Login=Login" --data-urlencode "user_token=$token" "$base/login.php"
+  curl -fsS -b "$out" "$base/index.php" | grep -q "logout.php" || die "DVWA no aceptó admin / password: ¿has creado la base de datos? (./lab/lab.sh up dvwa)"
+  chmod 600 "$out"
+  ok "Sesión de DVWA guardada en $PWD/$out. Úsala con: curl -b cookies.txt …"
+}
+
 urls() {
   local running; running="$(dc ps --status running --services 2>/dev/null || true)"
   local host="$LAB_BIND"; [[ "$host" == 127.* ]] && host=localhost
@@ -109,22 +125,31 @@ cmd_up() {
 }
 
 cmd_scan() {
-  local plan="${1:-baseline}"
-  [[ "$plan" =~ ^(baseline|full)$ ]] || die "Plan desconocido: $plan (usa baseline o full)"
+  local plan="${1:-baseline}" app file
+  case "$plan" in
+    baseline|full)  app=juice-shop file="juice-$plan" ;;
+    dvwa)           app=dvwa       file=dvwa-auth ;;
+    dvwa-inyeccion) app=dvwa       file=dvwa-inyeccion ;;
+    *) die "Plan desconocido: $plan (usa baseline, full, dvwa o dvwa-inyeccion)" ;;
+  esac
+  local lab="${app%-shop}"
   preflight
-  dc ps --status running --services 2>/dev/null | grep -qx juice-shop || die "Juice Shop no está levantado: ./lab/lab.sh up juice"
-  if [[ "$plan" == full ]]; then
-    warn "El plan «full» lanza un escaneo ACTIVO (ataques reales) contra tu Juice Shop local. Tope: 20 min."
-  fi
+  dc ps --status running --services 2>/dev/null | grep -qx "$app" || die "$app no está levantado: ./lab/lab.sh up $lab"
+  case "$plan" in
+    full)           warn "El plan «full» lanza un escaneo ACTIVO (ataques reales) contra tu Juice Shop local. Tope: 20 min." ;;
+    dvwa-inyeccion) warn "Este plan ATACA dos ejercicios de tu DVWA local (inyección SQL y XSS reflejado). Tope: 6 min." ;;
+  esac
   mkdir -p "$LAB_DIR/reports"
   # La imagen de ZAP corre como el usuario zap (uid 1000): necesita escribir los informes.
   chmod a+rwx "$LAB_DIR/reports"
-  say "Ejecutando el plan juice-$plan.yaml con ZAP en la red aislada…"
+  rm -f "$LAB_DIR/reports/$file.html" "$LAB_DIR/reports/$file.json"   # si el plan falla, no se confunde con el informe anterior
+  say "Ejecutando el plan $file.yaml con ZAP en la red aislada…"
   local rc=0
-  dc --profile scan --profile juice run --rm zap -autorun "/zap/wrk/plans/juice-$plan.yaml" || rc=$?
-  if [[ -s "$LAB_DIR/reports/juice-$plan.json" ]]; then
-    ok "Informes: lab/reports/juice-$plan.html y lab/reports/juice-$plan.json"
-    summarize "$LAB_DIR/reports/juice-$plan.json"
+  dc --profile scan --profile "$lab" run --rm --no-deps zap -autorun "/zap/wrk/plans/$file.yaml" || rc=$?
+  if [[ -s "$LAB_DIR/reports/$file.json" ]]; then
+    ok "Informes: lab/reports/$file.html y lab/reports/$file.json"
+    summarize "$LAB_DIR/reports/$file.json"
+    say "Abre lab/reports/$file.json en el Taller de ZAP Lab para hacer el triaje."
   fi
   return "$rc"
 }
@@ -150,6 +175,7 @@ case "${1:-help}" in
   scan)   shift; cmd_scan "$@" ;;
   status|ps) cmd_status ;;
   urls)   urls ;;
+  cookies) cmd_cookies ;;
   logs)   shift; dc --profile all --profile scan logs --tail 200 "$@" ;;
   down)   dc --profile all --profile scan down --remove-orphans; ok "Laboratorio parado (los datos se conservan)." ;;
   reset)  dc --profile all --profile scan down --remove-orphans --volumes; ok "Laboratorio parado y datos borrados (DVWA y la configuración de ZAP)." ;;

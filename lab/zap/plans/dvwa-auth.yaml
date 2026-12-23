@@ -1,0 +1,73 @@
+# ZAP Lab · sesión 07 · plan del Automation Framework con sesión iniciada contra DVWA.
+# Entra con un navegador real (Browser Based Authentication), recorre lo que hay DETRÁS del login y escanea en pasivo: NO ataca.
+# Se lanza con: ./lab/lab.sh scan dvwa   → informes en lab/reports/
+env:
+  contexts:
+    - name: dvwa
+      urls: ["http://dvwa"]           # puerto 80: sin «:80», o ZAP no lo reconoce como dentro del contexto
+      includePaths: ["http://dvwa/.*"]
+      excludePaths:                   # lo que cierra la sesión o cambia el laboratorio queda fuera
+        - "http://dvwa/logout\\.php.*"
+        - "http://dvwa/setup\\.php.*"
+        - "http://dvwa/security\\.php.*"
+        - "http://dvwa/vulnerabilities/csrf/.*"   # cambia la contraseña de admin por GET
+      authentication:
+        method: browser
+        parameters:
+          loginPageUrl: "http://dvwa/login.php"
+          loginPageWait: 3            # segundos
+          browserId: firefox-headless
+        verification:                 # ¿sigo dentro? Se pregunta a index.php y se busca un texto
+          method: poll
+          loggedInRegex: "\\Qlogout.php\\E"
+          loggedOutRegex: "\\Qlogin.php\\E"
+          pollFrequency: 30
+          pollUnits: requests
+          pollUrl: "http://dvwa/index.php"
+      sessionManagement:
+        method: cookie
+      users:
+        - name: admin
+          credentials:
+            username: "admin"         # credenciales públicas de DVWA, solo válidas en el laboratorio
+            password: "password"
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+      scanOnlyInScope: true
+
+  - type: spider
+    parameters:
+      context: dvwa
+      user: admin
+      maxDuration: 3                  # minutos
+    tests:                            # con sesión salen unas 280 URL; si el login falla, unas 11
+      - name: "Hay sesión: el spider llega detrás del login"
+        type: stats
+        statistic: automation.spider.urls.added
+        operator: ">="
+        value: 100
+        onFail: error
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: /zap/wrk/reports
+      reportFile: dvwa-auth.html
+      reportTitle: "ZAP Lab · DVWA · con sesión (pasivo)"
+
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk/reports
+      reportFile: dvwa-auth.json

@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 export const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 export const HTML = join(ROOT, 'zap-lab.html');
 export const URL_APP = pathToFileURL(HTML).href;
-export const VIEWS = [['#/', 'Resumen'], ['#/sesiones', 'Sesiones'], ['#/s/s01', 'Sesión'], ['#/recursos', 'Recursos'], ['#/wstg', 'WSTG'], ['#/ajustes', 'Ajustes'], ['#/acerca', 'Acerca de']];
+export const VIEWS = [['#/', 'Resumen'], ['#/sesiones', 'Sesiones'], ['#/s/s01', 'Sesión'], ['#/entreno', 'Entreno'], ['#/e/s03-1', 'Ejercicio'], ['#/taller', 'Taller'], ['#/taller/plan', 'Taller · plan'], ['#/recursos', 'Recursos'], ['#/wstg', 'WSTG'], ['#/ajustes', 'Ajustes'], ['#/acerca', 'Acerca de'], ['#/mas', 'Más']];
 
 export async function launch() {
   if (!existsSync(HTML)) throw new Error('Falta zap-lab.html: ejecuta «npm run build»');
@@ -17,22 +17,22 @@ export async function launch() {
 }
 
 /** Abre la app en un contexto nuevo. Devuelve { ctx, page, errors, requests }. */
-export async function open(browser, { width = 1440, height = 900, theme = 'dark', lang = 'es', reduced = true, bypassCSP = false, settings, state } = {}) {
+export async function open(browser, { width = 1440, height = 900, theme = 'dark', lang = 'es', reduced = true, bypassCSP = false, settings, state, triage, perfil = { name: 'Ana Prueba', goal: 'ewpt' } } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: theme === 'light' ? 'light' : 'dark', locale: lang === 'en' ? 'en-GB' : 'es-ES', reducedMotion: reduced ? 'reduce' : 'no-preference', acceptDownloads: true, bypassCSP });
   const requests = [];
   await ctx.route(/^(https?|wss?):\/\//, r => { requests.push(r.request().url()); return r.abort(); });
-  if (settings || state) {
-    await ctx.addInitScript(([s, st]) => {
-      if (sessionStorage.getItem('__seeded')) return; sessionStorage.setItem('__seeded', '1');
-      if (s) localStorage.setItem('zaplab:settings', JSON.stringify(s));
-      if (st) localStorage.setItem('zaplab:v1', JSON.stringify(st));
-    }, [settings ? { theme, lang, accent: 'azul', ...settings } : null, state || null]);
-  }
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/net::ERR_FAILED|Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
   await page.goto(URL_APP);
+  // Con un perfil ya puesto no sale la bienvenida; perfil: null la deja salir, como en la primera visita. Se siembra con la página
+  // abierta y se recarga: leer localStorage desde addInitScript hace que Chrome pierda datos al recargar (6 de 40 veces; 0 de 40 sin él).
+  const seed = { 'zaplab:settings': settings || perfil ? { theme, lang, accent: 'azul', profile: perfil, ...settings } : null, 'zaplab:v1': state, 'zaplab:triage': triage };
+  if (Object.values(seed).some(Boolean)) {
+    await page.evaluate(o => { for (const [k, v] of Object.entries(o)) if (v) localStorage.setItem(k, JSON.stringify(v)); }, seed);
+    await page.reload();
+  }
   await page.waitForSelector('#main h1');
   return { ctx, page, errors, requests };
 }

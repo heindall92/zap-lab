@@ -17,7 +17,7 @@ const escribir = (rel, txt) => { const f = new URL(rel, RAIZ); fs.mkdirSync(new 
 
 /* Iconos de sección: el azul eléctrico de la app, legible en el tema claro y en el oscuro de GitHub */
 const AZUL = '#3D74F5';
-const SECCIONES = ['route', 'brain-circuit', 'book-open', 'list-checks', 'image', 'rocket', 'container', 'network', 'sparkles', 'flask-conical',
+const SECCIONES = ['route', 'dumbbell', 'clipboard-check', 'brain-circuit', 'book-open', 'list-checks', 'image', 'rocket', 'container', 'network', 'sparkles', 'flask-conical',
   'shield-check', 'telescope', 'triangle-alert', 'folder-tree', 'compass', 'scale', 'user-round',
   'layout-dashboard', 'layers', 'app-window', 'library', 'settings', 'info', 'search', 'lock-keyhole'];
 for (const n of SECCIONES) escribir(`icons/${n}.svg`, `<!-- Lucide ${ver} (ISC) -->\n<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${AZUL}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${lucide(n)}</svg>\n`);

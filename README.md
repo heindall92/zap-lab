@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/assets/header.svg" alt="ZAP Lab · Aprende a auditar con ZAP · 12 sesiones · WSTG v4.2 · laboratorio aislado" width="100%"/></p>
 
 <p align="center">
-  <b>Panel de estudio para aprender a auditar aplicaciones web con ZAP: doce sesiones con teoría, documentación oficial, vídeos y prácticas marcables, enlazadas con la OWASP WSTG, y un laboratorio Docker aislado (Juice Shop, DVWA y WebGoat) que solo puedes atacar tú.</b>
+  <b>Panel de estudio para aprender a auditar aplicaciones web con ZAP: doce sesiones con teoría, vídeos y prácticas enlazadas con la OWASP WSTG, 48 ejercicios que tecleas y se corrigen solos, un taller para triar tus propios informes de ZAP y un laboratorio Docker aislado (Juice Shop, DVWA y WebGoat) que solo puedes atacar tú.</b>
 </p>
 
 <p align="center">
@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licencia propietaria" src="https://img.shields.io/badge/LICENCIA-propietaria-B42318?style=flat"/></a>
-  <img alt="Versión 1.2.1" src="https://img.shields.io/badge/versi%C3%B3n-1.2.1-3D74F5?style=flat"/>
+  <img alt="Versión 1.3.0" src="https://img.shields.io/badge/versi%C3%B3n-1.3.0-3D74F5?style=flat"/>
   <img alt="ZAP 2.17" src="https://img.shields.io/badge/ZAP-2.17-00549E?style=flat"/>
   <img alt="OWASP WSTG v4.2" src="https://img.shields.io/badge/OWASP-WSTG%20v4.2-000000?style=flat&logo=owasp&logoColor=white"/>
   <img alt="Preparación eWPT" src="https://img.shields.io/badge/prep-eWPT-7B4FD1?style=flat"/>
@@ -35,7 +35,10 @@ Los cursos de ZAP enseñan a pulsar botones. Para el eWPT, y para el trabajo, ha
 - el **objetivo**, la duración estimada y la **teoría** justa para entender lo que vas a hacer;
 - **documentación oficial y vídeos** de zaproxy.org, OWASP y PortSwigger (101 recursos, comprobados cada lunes);
 - **prácticas** sobre laboratorios vulnerables a propósito, con una **lista de pasos** que marcas y un **bloc de notas** propio;
-- las **pruebas de la WSTG v4.2** que trabaja, para que cada alerta acabe en un hallazgo con su referencia.
+- las **pruebas de la WSTG v4.2** que trabaja, para que cada alerta acabe en un hallazgo con su referencia;
+- **cuatro ejercicios de Entreno**: escribes el comando, la expresión o el plan y se corrige al momento, diciendo qué falta o qué sobra.
+
+Y cuando ya tienes un escaneo hecho, el **Taller** abre el informe JSON de ZAP, te ayuda a separar hallazgos de ruido y lo saca en Markdown. También revisa tus planes del Automation Framework antes de lanzarlos.
 
 Los laboratorios no se dejan a tu suerte: **`lab/`** levanta Juice Shop, DVWA y WebGoat con un comando, **solo en 127.0.0.1 y en una red sin salida a Internet**, y ejecuta ZAP sin interfaz con planes del Automation Framework.
 
@@ -61,7 +64,7 @@ El panel cuenta solo lo que has marcado. Funciona en el navegador, sin servidor 
         <img src="docs/assets/stack/pasos.svg" height="48" alt="68 pasos">
         <img src="docs/assets/stack/plan.svg" height="48" alt="Plan de estudio">
         <img src="docs/assets/stack/ewpt.svg" height="48" alt="Preparación eWPT"><br>
-        <sub><code>12 sesiones · 68 pasos · ~12 h · instalación → proxy → HUD → spider → pasivo → activo → contextos → interceptar → fuzzer → informes → automatización → add-ons</code></sub>
+        <sub><code>12 sesiones · 68 pasos · 48 ejercicios · ~12 h · instalación → proxy → HUD → spider → pasivo → activo → contextos → interceptar → fuzzer → informes → automatización → add-ons</code></sub>
       </td>
       <td width="50%" valign="top"><code>├─ ▣ contenido:</code><br><br>
         <img src="docs/assets/stack/recursos.svg" height="48" alt="Recursos">
@@ -78,7 +81,7 @@ El panel cuenta solo lo que has marcado. Funciona en el navegador, sin servidor 
         <img src="docs/assets/stack/docker.svg" height="48" alt="Docker Compose">
         <img src="docs/assets/stack/aislamiento.svg" height="48" alt="Red aislada">
         <img src="docs/assets/stack/automatizacion.svg" height="48" alt="Automation Framework"><br>
-        <sub><code>Juice Shop 20.5 · DVWA · WebGoat 2026.5 · ZAP 2.17.1 · solo 127.0.0.1 · red sin salida · imágenes por digest · planes baseline y full</code></sub>
+        <sub><code>Juice Shop 20.5 · DVWA · WebGoat 2026.5 · ZAP 2.17.1 · solo 127.0.0.1 · red sin salida · imágenes por digest · 4 planes: baseline, full y dos con sesión en DVWA</code></sub>
       </td>
       <td valign="top"><code>├─ ✦ aplicacion:</code><br><br>
         <img src="docs/assets/stack/javascript.svg" height="48" alt="JavaScript">
@@ -87,7 +90,7 @@ El panel cuenta solo lo que has marcado. Funciona en el navegador, sin servidor 
         <img src="docs/assets/stack/lucide.svg" height="48" alt="Lucide">
         <img src="docs/assets/stack/nodejs.svg" height="48" alt="Node.js">
         <img src="docs/assets/stack/githubactions.svg" height="48" alt="GitHub Actions"><br>
-        <sub><code>JavaScript sin dependencias · HTML · CSS · 75 iconos Lucide · Geist · Pin UI · build con Node.js</code></sub>
+        <sub><code>JavaScript sin dependencias · HTML · CSS · 83 iconos Lucide · Geist · Pin UI · build con Node.js</code></sub>
       </td>
     </tr>
     <tr>
@@ -95,7 +98,7 @@ El panel cuenta solo lo que has marcado. Funciona en el navegador, sin servidor 
         <img src="docs/assets/stack/pruebas.svg" height="48" alt="node:test">
         <img src="docs/assets/stack/navegador.svg" height="48" alt="Playwright">
         <img src="docs/assets/stack/accesibilidad.svg" height="48" alt="axe-core"><br>
-        <sub><code>node:test 16 · Playwright 18 · axe-core 100 pantallas, 0 violaciones · CI del laboratorio 3 · 147 enlaces</code></sub>
+        <sub><code>node:test 29 · Playwright 27 · axe-core 168 pantallas, 0 violaciones · CI del laboratorio 3 · 168 enlaces</code></sub>
       </td>
       <td valign="top"><code>╰─ ⌁ seguridad:</code><br><br>
         <img src="docs/assets/stack/csp.svg" height="48" alt="CSP">
@@ -106,7 +109,7 @@ El panel cuenta solo lo que has marcado. Funciona en el navegador, sin servidor 
   </tbody>
   <tfoot>
     <tr>
-      <td colspan="2"><code>version: 1.2.1&nbsp;&nbsp;·&nbsp;&nbsp;ZAP: 2.17.1&nbsp;&nbsp;·&nbsp;&nbsp;WSTG: v4.2&nbsp;&nbsp;·&nbsp;&nbsp;licencia: propietaria</code></td>
+      <td colspan="2"><code>version: 1.3.0&nbsp;&nbsp;·&nbsp;&nbsp;ZAP: 2.17.1&nbsp;&nbsp;·&nbsp;&nbsp;WSTG: v4.2&nbsp;&nbsp;·&nbsp;&nbsp;licencia: propietaria</code></td>
     </tr>
   </tfoot>
 </table>
@@ -144,11 +147,13 @@ El panel cuenta solo lo que has marcado. Funciona en el navegador, sin servidor 
 2. **Prepara el laboratorio.** Instala ZAP y levanta los laboratorios con `./lab/lab.sh up juice` (luego `dvwa` y `webgoat`). Quedan solo en `127.0.0.1` y en una red sin salida: los detalles, en [Laboratorio local](#-laboratorio-local).
 3. **Planifica.** En el calendario del resumen eliges un día y le asignas una sesión; el panel te propone siempre la siguiente pendiente.
 4. **Estudia y practica.** Abre la sesión, lee la teoría, consulta los enlaces y marca cada paso al hacerlo. Las notas se guardan solas.
-5. **Automatiza.** En la sesión 11, `./lab/lab.sh scan baseline` lanza ZAP sin interfaz con un plan del Automation Framework y deja el informe en `lab/reports/`.
-6. **Revisa.** El resumen muestra sesiones, pasos, tiempo y actividad; la vista WSTG enseña qué pruebas has practicado.
-7. **Guarda una copia.** En Ajustes exportas el progreso a JSON y lo importas en otro navegador arrastrando el archivo.
+5. **Entrena.** En Entreno tecleas comandos, expresiones y planes. Si miras la solución, el ejercicio queda por repasar hasta que lo resuelvas sin ella.
+6. **Automatiza.** En la sesión 11, `./lab/lab.sh scan baseline` lanza ZAP sin interfaz con un plan del Automation Framework y deja el informe en `lab/reports/`.
+7. **Haz el triaje.** Suelta el `.json` en el Taller, marca cada alerta como confirmada, falso positivo o ruido, anota cómo la has comprobado y descarga los hallazgos.
+8. **Revisa.** El resumen muestra sesiones, pasos, tiempo y actividad; la vista WSTG enseña qué pruebas has practicado.
+9. **Guarda una copia.** En Ajustes exportas el progreso a JSON y lo importas en otro navegador arrastrando el archivo.
 
-Atajos: <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> abre el buscador (sesiones, pasos, recursos y pruebas WSTG), <kbd>Shift</kbd> + <kbd>T</kbd> cambia el tema y <kbd>Esc</kbd> cierra lo que esté abierto.
+Atajos: <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> abre el buscador (sesiones, pasos, ejercicios, recursos y pruebas WSTG), <kbd>Shift</kbd> + <kbd>T</kbd> cambia el tema y <kbd>Esc</kbd> cierra lo que esté abierto.
 
 ## <img src="docs/assets/icons/brain-circuit.svg" width="20" height="20" valign="middle"/> Mapa mental
 
@@ -170,6 +175,10 @@ mindmap
       18 vídeos oficiales
       16 pruebas WSTG v4.2
       Teoría y pasos marcables
+    Práctica
+      48 ejercicios de Entreno
+      Taller de triaje
+      Revisor de planes YAML
     Laboratorio Docker
       Juice Shop
       DVWA
@@ -177,6 +186,7 @@ mindmap
       ZAP sin interfaz
         Plan baseline
         Plan full con tope
+        DVWA con sesión
       Solo 127.0.0.1
       Red sin salida
     Seguimiento
@@ -214,12 +224,14 @@ mindmap
 |---|---|---|---|
 | <img src="docs/assets/icons/layout-dashboard.svg" width="18"/> | **Resumen** | `#/` | Progreso total, siguiente sesión, cifras reales, cobertura WSTG, actividad reciente y calendario de estudio |
 | <img src="docs/assets/icons/layers.svg" width="18"/> | **Sesiones** | `#/sesiones` | Las 12 sesiones con su avance, duración y laboratorio, filtrables por estado |
-| <img src="docs/assets/icons/app-window.svg" width="18"/> | **Sesión** | `#/s/s01` … `#/s/s12` | Objetivo, teoría, enlaces, prácticas con casillas, pruebas WSTG y notas |
+| <img src="docs/assets/icons/app-window.svg" width="18"/> | **Sesión** | `#/s/s01` … `#/s/s12` | Objetivo, teoría, enlaces, prácticas con casillas, sus cuatro ejercicios, pruebas WSTG y notas |
+| <img src="docs/assets/icons/dumbbell.svg" width="18"/> | **Entreno** | `#/entreno` · `#/e/s01-1` … `#/e/s12-4` | 48 ejercicios de comandos, expresiones, YAML, peticiones y criterio, con pista, solución que no se copia y explicación. Filtros: pendientes, por repasar y hechos |
+| <img src="docs/assets/icons/clipboard-check.svg" width="18"/> | **Taller** | `#/taller` · `#/taller/plan` | Triaje de un informe «Traditional JSON» de ZAP con salida en Markdown, y revisor de planes del Automation Framework con el número de línea |
 | <img src="docs/assets/icons/library.svg" width="18"/> | **Recursos** | `#/recursos` | Los 101 enlaces, filtrables por tipo (docs, vídeos, laboratorios, cursos) y por texto |
 | <img src="docs/assets/icons/shield-check.svg" width="18"/> | **WSTG** | `#/wstg` | Las pruebas de la WSTG v4.2 que cubre el curso y en qué sesiones se practican |
-| <img src="docs/assets/icons/settings.svg" width="18"/> | **Ajustes** | `#/ajustes` | Tema, color de acento, idioma, efecto del cambio de tema, exportar, importar y borrar |
+| <img src="docs/assets/icons/settings.svg" width="18"/> | **Ajustes** | `#/ajustes` | Perfil, tema, color de acento, idioma, efecto del cambio de tema, exportar, importar y borrar |
 | <img src="docs/assets/icons/info.svg" width="18"/> | **Acerca de** | `#/acerca` | Versión, autor con sus enlaces, el ecosistema de 18 proyectos con «Estás aquí» en ZAP Lab, privacidad, licencias y aviso. Se abre con el icono «i» de arriba, desde la barra lateral, desde Ajustes o con el buscador |
-| <img src="docs/assets/icons/search.svg" width="18"/> | **Buscador** | <kbd>Ctrl</kbd> + <kbd>K</kbd> | Sesiones, pasos, recursos, pruebas WSTG, páginas y acciones, con recientes y categorías |
+| <img src="docs/assets/icons/search.svg" width="18"/> | **Buscador** | <kbd>Ctrl</kbd> + <kbd>K</kbd> | Sesiones, pasos, ejercicios, recursos, pruebas WSTG, páginas y acciones, con recientes y categorías |
 
 ## <img src="docs/assets/icons/image.svg" width="20" height="20" valign="middle"/> Capturas
 
@@ -227,6 +239,10 @@ mindmap
 |---|---|---|
 | Resumen | <img src="docs/img/readme/resumen-dark.png" width="400" alt="Resumen en tema oscuro"/> | <img src="docs/img/readme/resumen-light.png" width="400" alt="Resumen en tema claro"/> |
 | Sesión | <img src="docs/img/readme/sesion-dark.png" width="400" alt="Sesión 03 en tema oscuro"/> | <img src="docs/img/readme/sesion-light.png" width="400" alt="Sesión 03 en tema claro"/> |
+| Entreno | <img src="docs/img/readme/entreno-dark.png" width="400" alt="Lista de ejercicios del Entreno en tema oscuro"/> | <img src="docs/img/readme/entreno-light.png" width="400" alt="Lista de ejercicios del Entreno en tema claro"/> |
+| Ejercicio | <img src="docs/img/readme/ejercicio-dark.png" width="400" alt="Ejercicio del contexto exacto: la expresión acepta también el puerto 30001 y lo dice, en tema oscuro"/> | <img src="docs/img/readme/ejercicio-light.png" width="400" alt="El mismo ejercicio en tema claro"/> |
+| Taller: informe | <img src="docs/img/readme/taller-dark.png" width="400" alt="Informe de DVWA abierto en el Taller en tema oscuro"/> | <img src="docs/img/readme/taller-light.png" width="400" alt="Informe de DVWA abierto en el Taller en tema claro"/> |
+| Taller: plan | <img src="docs/img/readme/plan-dark.png" width="400" alt="Revisor de planes con un error señalado en su línea, en tema oscuro"/> | <img src="docs/img/readme/plan-light.png" width="400" alt="Revisor de planes en tema claro"/> |
 | Sesiones | <img src="docs/img/readme/sesiones-dark.png" width="400" alt="Lista de sesiones en tema oscuro"/> | <img src="docs/img/readme/sesiones-light.png" width="400" alt="Lista de sesiones en tema claro"/> |
 | Recursos | <img src="docs/img/readme/recursos-dark.png" width="400" alt="Recursos en tema oscuro"/> | <img src="docs/img/readme/recursos-light.png" width="400" alt="Recursos en tema claro"/> |
 | WSTG | <img src="docs/img/readme/wstg-dark.png" width="400" alt="Pruebas WSTG en tema oscuro"/> | <img src="docs/img/readme/wstg-light.png" width="400" alt="Pruebas WSTG en tema claro"/> |
@@ -239,6 +255,8 @@ mindmap
 <p align="center">
   <img src="docs/img/readme/movil-resumen-dark.png" width="200" alt="Resumen en móvil, tema oscuro"/>
   <img src="docs/img/readme/movil-sesion-dark.png" width="200" alt="Sesión en móvil, tema oscuro"/>
+  <img src="docs/img/readme/movil-ejercicio-dark.png" width="200" alt="Ejercicio en móvil, tema oscuro"/>
+  <img src="docs/img/readme/movil-ejercicio-light.png" width="200" alt="Ejercicio en móvil, tema claro"/>
   <img src="docs/img/readme/movil-resumen-light.png" width="200" alt="Resumen en móvil, tema claro"/>
   <img src="docs/img/readme/movil-sesion-light.png" width="200" alt="Sesión en móvil, tema claro"/>
   <img src="docs/img/readme/movil-acerca-dark.png" width="200" alt="Acerca de en móvil, tema oscuro"/>
@@ -254,6 +272,9 @@ Las prácticas necesitan apps vulnerables. `lab/` las levanta con Docker Compose
 ./lab/lab.sh up dvwa           # DVWA        → http://localhost:4280  (admin / password)
 ./lab/lab.sh up webgoat        # WebGoat     → http://localhost:8081/WebGoat · WebWolf → :9090/WebWolf
 ./lab/lab.sh scan baseline     # ZAP sin interfaz con un plan del Automation Framework → lab/reports/
+./lab/lab.sh scan dvwa         # entra en DVWA con sesión y falla si se queda en el login
+./lab/lab.sh scan dvwa-inyeccion   # ataca SQLi y XSS, y falla si no los encuentra
+./lab/lab.sh cookies           # guarda la sesión de DVWA para tus curl -b cookies.txt
 ./lab/lab.sh down              # parar (reset, además, borra los datos)
 ```
 
@@ -268,6 +289,7 @@ flowchart LR
     G --> D[DVWA] --> DB[(MariaDB)]
     G --> W[WebGoat + WebWolf]
     Z[ZAP sin interfaz<br/>sin puertos publicados] --> J
+    Z --> D
   end
 ```
 
@@ -293,10 +315,10 @@ WebGoat va en el puerto **8081** porque el 8080 es el proxy de ZAP. Todo lo dem�
 git clone https://github.com/heindall92/zap-lab.git && cd zap-lab
 npm run build                     # genera zap-lab.html y dist/index.html desde src/
 npm run check                     # comprueba que zap-lab.html está al día (lo hace la CI)
-npm test                          # contenido, CSP, garantías de lab/ y cifras del README (16 pruebas)
+npm test                          # contenido, CSP, garantías de lab/ y ejercicios, triaje y cifras del README (29 pruebas)
 npm ci && npx playwright install chromium
-npm run test:e2e                  # Playwright (18 recorridos) y axe-core (100 pantallas)
-npm run links                     # que responden los 147 enlaces (necesita red)
+npm run test:e2e                  # Playwright (27 recorridos) y axe-core (168 pantallas)
+npm run links                     # que responden los 168 enlaces (necesita red)
 npm run capturas                  # regenera las capturas de este README
 npm run readme-assets             # regenera cabecera, pie, iconos y fichas de este README
 ```
@@ -307,6 +329,8 @@ npm run readme-assets             # regenera cabecera, pie, iconos y fichas de e
 flowchart TB
   subgraph src["src/ (lo que se edita)"]
     D[data.js<br/>12 sesiones · 101 recursos · 16 pruebas WSTG]
+    PL[plan.js · triage.js · drills.js<br/>lógica pura, sin DOM]
+    PR[practice.js<br/>Entreno · Taller · perfil]
     A[app.js<br/>vistas · estado · eventos]
     AB[about.js<br/>Acerca de · ecosistema]
     C[style.css + pin.css]
@@ -315,19 +339,30 @@ flowchart TB
   src --> B[scripts/build.mjs<br/>une, incrusta y calcula la CSP por hashes]
   B --> H[zap-lab.html<br/>un solo archivo]
   H --> L[(localStorage<br/>zaplab:v1)]
-  D --> T1[node:test<br/>contenido y CSP]
-  H --> T2[Playwright + axe<br/>18 recorridos · 100 pantallas]
+  LP[lab/zap/plans<br/>4 planes] --> B
+  H --> LT[(localStorage<br/>zaplab:triage)]
+  PL --> T1
+  D --> T1[node:test<br/>contenido, lógica y CSP]
+  H --> T2[Playwright + axe<br/>27 recorridos · 168 pantallas]
   subgraph lab["lab/"]
     K[compose.yaml] --> T3[node:test + CI<br/>aislamiento, login y escaneo]
   end
 ```
 
-- **Una página con rutas** (`#/`, `#/sesiones`, `#/s/sNN`, `#/recursos`, `#/wstg`, `#/ajustes`, `#/acerca`), barra lateral en escritorio y barra de pestañas en móvil.
+- **Una página con rutas** (`#/`, `#/sesiones`, `#/s/sNN`, `#/entreno`, `#/e/sNN-N`, `#/taller`, `#/recursos`, `#/wstg`, `#/ajustes`, `#/acerca`), barra lateral en escritorio y barra de pestañas en móvil, con «Más» para el resto.
 - **Componentes de Pin UI** adaptados: cambio de tema con efecto gota, lluvia o fundido; buscador que crece desde el botón; pestañas líquidas; tarjeta de tareas; calendario de estudio y zona para soltar archivos.
 - **Diseño**: sombras suaves sin bordes, contraste de 7:1 o más en el texto, tema claro y oscuro, 7 colores de acento, español e inglés. Respeta `prefers-reduced-motion` y `prefers-reduced-transparency`.
-- **Estado**: pasos, notas, plan y actividad en `zaplab:v1`; preferencias en `zaplab:settings`. Se sincroniza entre pestañas.
+- **Estado**: pasos, notas, plan, ejercicios y actividad en `zaplab:v1`; el informe del Taller en `zaplab:triage`; perfil y preferencias en `zaplab:settings`. El plan que revisas no se guarda. Se sincroniza entre pestañas.
 
 ## <img src="docs/assets/icons/sparkles.svg" width="20" height="20" valign="middle"/> Novedades
+
+### 1.3.0 · Practicar, triar y automatizar con sesión
+
+- **Entreno**: 48 ejercicios, cuatro por sesión. El corrector entiende el comando como lo haría la terminal, así que acepta cualquier forma correcta de escribirlo y explica el fallo concreto. Los comandos y planes se contrastaron con curl, jq y ZAP 2.17.1.
+- **Taller**: abre un informe real de ZAP, propone cómo comprobar cada alerta (con su `curl`), la enlaza con su prueba de la WSTG v4.2 y saca en Markdown solo lo que has revisado. Lo que falta queda como «pendiente».
+- **Revisor de planes**: detecta trabajos y parámetros que no existen, contextos sin definir y órdenes que dejan el informe vacío, con su línea.
+- **Dos planes con sesión contra DVWA** que fallan si no entran o si no encuentran lo que sabemos que está ahí. En la CI, contra la imagen oficial.
+- **Tu perfil**: nombre y objetivo, solo en tu navegador, en lugar del nombre del autor en la barra lateral.
 
 ### 1.2.1 · Código abierto a la vista
 
@@ -367,12 +402,13 @@ El plan está en [ROADMAP.md](ROADMAP.md): las reglas que debe cumplir una versi
 | Suite | Pruebas | Qué comprueba |
 |---|---|---|
 | Contenido y CSP (`tests/data.test.mjs`) | 3 | Las 12 sesiones con textos en los dos idiomas; cada recurso, laboratorio y prueba WSTG citados existen; el HTML compilado no carga nada de fuera y su CSP cuadra con los hashes de lo incrustado, sin estilos ni manejadores en línea. |
+| Práctica (`tests/practice.test.mjs`) | 13 | El lector de YAML y el revisor de planes (los cuatro planes del laboratorio salen limpios); el triaje con un informe real de 26 alertas y con informes ajenos y hostiles; el `curl` generado no deja colar órdenes; el Markdown escapa lo ajeno y no afirma lo que no se ha revisado; los 48 ejercicios en dos idiomas, con su solución aceptada, variantes correctas y errores típicos con su explicación. |
 | Laboratorio (`tests/lab.test.mjs`) | 8 | Sobre el `docker compose config` resuelto: imágenes por digest, solo el gateway publica y solo en `127.0.0.1`, red de apps `internal`, `no-new-privileges` y `cap_drop: ALL` en todo, ZAP sin puertos, planes que solo apuntan a los laboratorios y con tope de tiempo, y `lab.sh` que se niega a publicar fuera de loopback. Probadas por mutación: abrir un puerto a `0.0.0.0` o quitar `internal` las hace fallar. |
 | Documentación (`tests/repo.test.mjs`) | 5 | Las cifras del README (sesiones, pasos, recursos, pruebas y pantallas de axe) salen de los datos y de las propias pruebas; la versión cuadra en README, CHANGELOG, hoja de ruta y `package.json`; cada imagen y enlace local existe; la app sigue sin dependencias. |
-| E2E (`tests/e2e.test.mjs`) | 18 | Las siete vistas y las 12 sesiones; marcar y desmarcar pasos (con recarga y celebración); notas con HTML que no se interpreta; plan de estudio; exportar; importar una copia válida y rechazar ficheros ajenos, rotos, de más de 2 MB y con *prototype pollution*; borrar solo tras escribir `BORRAR`; buscador con teclado; inglés sin restos en español; tema, acento y su memoria; CSP que bloquea un script y un manejador inyectados; móvil a 390 px sin desbordes en 19 pantallas; las cifras del Resumen dentro de su tarjeta de 390 a 1920 px, en los dos idiomas y con todo hecho; «Acerca de» con sus 18 proyectos, «Estás aquí», enlaces seguros, versión y sus cuatro accesos; sincronización entre pestañas; ninguna petición de red ni error en la consola. |
-| Accesibilidad (`tests/a11y.test.mjs`) | 100 pantallas | axe-core con WCAG 2.2 A y AA, contraste mejorado AAA (7:1) y buenas prácticas: 9 vistas, el buscador y el diálogo de borrado, en claro y en oscuro, a 1440 y a 390 px; y resumen, sesión, ajustes y «Acerca de» con los siete acentos en los dos temas. Cero violaciones. |
-| Laboratorio en CI (`.github/workflows/ci.yml`) | 3 trabajos | Levanta Juice Shop, DVWA y WebGoat; comprueba que solo escuchan en loopback y que no tienen salida; inicia sesión en DVWA, registra un usuario en WebGoat y WebWolf y ejecuta el plan baseline de ZAP (el informe queda como artefacto). |
-| Enlaces (`scripts/links.mjs`) | 147 | Que cada enlace del contenido y del ecosistema de «Acerca de» responde. Cada lunes, junto con el laboratorio. |
+| E2E (`tests/e2e.test.mjs`) | 27 | Todas las vistas y las 12 sesiones; marcar y desmarcar pasos (con recarga y celebración); notas con HTML que no se interpreta; plan de estudio; exportar; importar una copia válida y rechazar ficheros ajenos, rotos, de más de 6 MB y con *prototype pollution*; borrar solo tras escribir `BORRAR`; buscador con teclado; inglés sin restos en español; tema, acento y su memoria; CSP que bloquea un script y un manejador inyectados; móvil a 390 px sin desbordes en 24 pantallas; las cifras del Resumen dentro de su tarjeta de 390 a 1920 px, en los dos idiomas y con todo hecho; «Acerca de» con sus 18 proyectos, «Estás aquí», enlaces seguros, versión y sus cuatro accesos; perfil en la primera visita; Entreno, Taller y revisor de planes de principio a fin, también con un informe hostil; sincronización entre pestañas; ninguna petición de red ni error en la consola. |
+| Accesibilidad (`tests/a11y.test.mjs`) | 168 pantallas | axe-core con WCAG 2.2 A y AA, contraste mejorado AAA (7:1) y buenas prácticas: 14 vistas, cinco estados de la práctica, el buscador y el diálogo de borrado, en claro y en oscuro, a 1440 y a 390 px; y resumen, sesión, Entreno, un ejercicio, ajustes y «Acerca de» con los siete acentos en los dos temas. Cero violaciones. |
+| Laboratorio en CI (`.github/workflows/ci.yml`) | 3 trabajos | Levanta Juice Shop, DVWA y WebGoat; comprueba que solo escuchan en loopback y que no tienen salida; inicia sesión en DVWA, registra un usuario en WebGoat y WebWolf y ejecuta el plan baseline de ZAP y los dos de DVWA con sesión, que deben encontrar la SQLi y el XSS (los informes quedan como artefactos). |
+| Enlaces (`scripts/links.mjs`) | 168 | Que cada enlace del contenido y del ecosistema de «Acerca de» responde. Cada lunes, junto con el laboratorio. |
 
 La [integración continua](.github/workflows/ci.yml) lo ejecuta todo en cada *push* y *pull request*, comprueba que `zap-lab.html` está al día con `src/` y audita las dependencias de desarrollo. Las acciones van fijadas por SHA y Dependabot propone sus subidas y las de las imágenes del laboratorio.
 
@@ -380,8 +416,9 @@ La [integración continua](.github/workflows/ci.yml) lo ejecuta todo en cada *pu
 
 - **Sin servidor ni cuenta.** No hay analítica, cookies ni peticiones a terceros: las tipografías y los iconos van dentro del HTML.
 - **CSP estricta** con hashes (`default-src 'none'`, sin `unsafe-inline`); en Vercel se añaden `frame-ancestors 'none'`, `X-Frame-Options`, `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy` y COOP.
-- **Importación saneada**: solo JSON de ZAP Lab, 2 MB como máximo; se descarta todo lo que no sean sesiones, pasos, fechas y notas válidos, así que una copia no puede contaminar el prototipo.
+- **Importación saneada**: solo JSON de ZAP Lab, 6 MB como máximo; se descarta todo lo que no sean sesiones, pasos, ejercicios, fechas y notas válidos, así que una copia no puede contaminar el prototipo.
 - **XSS**: todo lo que escribes pasa por `esc()` antes de llegar al DOM.
+- **Informes ajenos**: el Taller trata el informe como texto hostil. Lo recorta, le quita los caracteres de control y lo escapa al pintarlo, en el Markdown y en los comandos. Nada sale de tu equipo.
 - **Borrado con confirmación**: hay que escribir `BORRAR` para vaciar el progreso.
 - **Laboratorio encerrado**: solo en `127.0.0.1`, sin salida a Internet y sin privilegios de más; la API de ZAP no se publica.
 - **Uso ético**: el contenido enseña a atacar laboratorios propios. Lanzar ZAP contra sistemas sin autorización es delito.
@@ -394,7 +431,7 @@ Cada defensa tiene su comprobación en las pruebas. Para informar de un fallo, l
 - [OWASP Web Security Testing Guide v4.2](https://wstg.owasp.org/v4.2/), citada con enlace versionado como recomienda OWASP.
 - [PortSwigger Web Security Academy](https://portswigger.net/web-security) para los laboratorios en línea.
 - [Ficha del eWPT de INE](https://ine.com/security/certifications/ewpt-certification) para los dominios del examen.
-- Los 147 enlaces se comprobaron antes de entrar y `scripts/links.mjs` los vuelve a comprobar cada lunes.
+- Los 168 enlaces `scripts/links.mjs` los comprueba cada lunes.
 
 ## <img src="docs/assets/icons/triangle-alert.svg" width="20" height="20" valign="middle"/> Limitaciones conocidas
 
@@ -402,6 +439,8 @@ Cada defensa tiene su comprobación en las pruebas. Para informar de un fallo, l
 - **Progreso sin cifrar en el `localStorage` del navegador.** Usa la copia en JSON para moverlo de equipo.
 - **Los laboratorios en línea** (Web Security Academy) no forman parte de `lab/`.
 - **DVWA solo publica la etiqueta `latest`**: va fijada por digest y Dependabot actualiza ese digest.
+- **El revisor de planes no sustituye a ZAP.** Conoce los trabajos de la 2.17; la última palabra la tiene `zap.sh -cmd -autocheck`.
+- **El Taller lee «Traditional JSON».** Ni HTML ni XML. Guarda hasta 400 alertas y 10 apariciones de cada una.
 - **No es una certificación.** Te prepara para el eWPT; no lo sustituye.
 
 ## <img src="docs/assets/icons/folder-tree.svg" width="20" height="20" valign="middle"/> Estructura
@@ -412,18 +451,23 @@ zap-lab/
 ├── 🧩 src/
 │   ├── index.html                Plantilla con la CSP
 │   ├── data.js                   12 sesiones · 101 recursos · pruebas WSTG v4.2
+│   ├── plan.js                   Lector de YAML y revisor de planes
+│   ├── triage.js                 Lectura de informes, WSTG, curl y Markdown
+│   ├── drills.js                 Los 48 ejercicios y su corrector
+│   ├── practice.js               Entreno, Taller, Más y perfil
+│   ├── ejemplo/                  Informe real de DVWA, recortado
 │   ├── about.js                  «Acerca de»: versión, autor y ecosistema
 │   ├── app.js                    Vistas, estado, componentes y eventos
 │   ├── style.css                 Tokens, temas, acentos, barra lateral y móvil
 │   └── pin.css                   Componentes de Pin UI
 ├── 🧪 lab/                        Laboratorio Docker aislado
 │   ├── compose.yaml              Juice Shop · DVWA · WebGoat · ZAP, fijados por digest
-│   ├── lab.sh                    up · scan · status · down · reset
+│   ├── lab.sh                    up · scan · cookies · status · down · reset
 │   ├── gateway/nginx.conf        Único punto publicado (127.0.0.1)
-│   └── zap/plans/                Planes del Automation Framework (baseline y full)
+│   └── zap/plans/                Planes del Automation Framework (Juice Shop y DVWA)
 ├── 📦 vendor/                    Iconos Lucide (ISC) y tipografías Geist (OFL)
-├── 🛠️ scripts/                    build · links · capturas · readme-assets
-├── 🧪 tests/                      data · lab · e2e · a11y (+ _browser.mjs)
+├── 🛠️ scripts/                    build · links · ejemplo · capturas · readme-assets
+├── 🧪 tests/                      data · practice · lab · repo · e2e · a11y (+ _browser.mjs)
 ├── 📄 docs/                       Capturas, cabecera, pie, iconos y fichas del README
 ├── 🗺️ ROADMAP.md · CHANGELOG.md · SECURITY.md · THIRD-PARTY-NOTICES.md
 ├── ⚙️ .github/                    workflows/ci.yml · dependabot.yml
